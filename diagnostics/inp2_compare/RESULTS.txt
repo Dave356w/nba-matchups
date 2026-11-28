@@ -1,0 +1,24 @@
+Input fixes inp2: the base route's walk-forward comparison (post-change check).
+
+== 1. Against outcomes, games 1+: inp2 minus cur (± 95%; negative = better)
+  n 11032  talent_diff changed on 2059 games  cur log loss 0.6128  |dP| > 0.01 on 622, max 0.071
+    all          -0.0000 ± 0.0003  Brier -0.0000 ± 0.0001  MSE -0.02 ± 0.13
+    changed      -0.0001 ± 0.0016  Brier -0.0001 ± 0.0007  MSE -0.10 ± 0.69
+    2016-17      +0.0001 ± 0.0004  Brier +0.0000 ± 0.0002  MSE -0.04 ± 0.14
+    2017-18      +0.0005 ± 0.0005  Brier +0.0002 ± 0.0002  MSE +0.19 ± 0.18
+    2018-19      -0.0003 ± 0.0003  Brier -0.0001 ± 0.0002  MSE -0.15 ± 0.14
+    2020-21      +0.0006 ± 0.0016  Brier +0.0002 ± 0.0007  MSE +0.18 ± 0.71
+    2021-22      -0.0000 ± 0.0002  Brier -0.0000 ± 0.0001  MSE +0.02 ± 0.08
+    2022-23      -0.0005 ± 0.0019  Brier -0.0002 ± 0.0009  MSE -0.20 ± 0.76
+    2023-24      +0.0004 ± 0.0008  Brier +0.0002 ± 0.0003  MSE +0.34 ± 0.38
+    2024-25      -0.0004 ± 0.0003  Brier -0.0002 ± 0.0002  MSE -0.19 ± 0.18
+    2025-26      +0.0002 ± 0.0002  Brier +0.0001 ± 0.0001  MSE +0.08 ± 0.07
+    2026-27      -0.0030 ± 0.0033  Brier -0.0014 ± 0.0015  MSE -1.62 ± 1.80
+    games 1-9    +0.0003 ± 0.0010  Brier +0.0001 ± 0.0004  MSE -0.19 ± 0.46
+    games 10+    -0.0001 ± 0.0003  Brier -0.0000 ± 0.0001  MSE +0.01 ± 0.13
+
+== 2. Against the close, games 10+: arm - close log loss (± 95%); [inp2 - cur]
+  native        dk      2027 n  125  cur -0.0104 ± 0.0300  inp2 -0.0148 ± 0.0287  [-0.0044 ± 0.0042, Brier -0.0020 ± 0.0019]
+  reconstructed dk      2026 n  964  cur +0.0223 ± 0.0120  inp2 +0.0224 ± 0.0120  [+0.0001 ± 0.0002, Brier +0.0000 ± 0.0001]
+  reconstructed espnbet 2025 n 1071  cur +0.0185 ± 0.0112  inp2 +0.0181 ± 0.0111  [-0.0003 ± 0.0004, Brier -0.0002 ± 0.0002]
+  reconstructed espnbet 2026 n  107  cur -0.0033 ± 0.0309  inp2 -0.0025 ± 0.0309  [+0.0009 ± 0.0007, Brier +0.0004 ± 0.0003]
