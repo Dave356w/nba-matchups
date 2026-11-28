@@ -790,6 +790,66 @@ information only, separate from DraftKings and native evidence.
     report stage exactly): T* identical, report stage refitted with the fix
     and the shared fixed play-rate table, tag `..._rest_sfx_ou3`.
 
+- **Input fixes inp2 (owner's decision, registered 2026-11-28T22:29:50Z).**
+  Committed on its own before any inp2 code: the native ledger at `515ad7c`
+  has 286 rows, the last lock at 2026-11-28T20:32:35Z, and no first, lock or
+  latest tag containing `_inp2` or `_nsite`. Evidence: the owner's data and
+  logic sanity check (2026-11-28; owner instruction "update all needed").
+  Basketball-Reference logs (2025-26, 2026-27), ESPN box scores, ledger
+  prices, results and lock timing all cross-checked clean; three model-input
+  gaps were found.
+  - **Returning players.** Player value reads only last season's BPM, so a
+    player who missed it (2026-27: Lillard, Irving, VanVleet, Haliburton,
+    Lyles, Niang) counts as replacement level in talent_diff and av_bpm, and
+    his absence is not penalised. **Fix:** a player with no row in season
+    y − 1's BBR advanced table reads his season y − 2 row, with the same
+    MP/(MP + 500) shrink and replacement level; the minutes-role fallback
+    reads the same row. A drafted rookie keeps the pick curve. Plus one
+    name alias, ESPN "Ronald Holland II" = BBR "Ron Holland" (the only
+    player who played last season by ESPN's box without a BPM match).
+  - **Report names.** A report name the box does not match exactly is
+    dropped, so a listed Out player counts as playing. 2026-27: 3 players
+    ("Niederhauser,YanicKonan" — the parser joins words; "Yang,Hansen" —
+    name order; "Christopher" vs "Chris" Cenac Jr.). **Fix:** when the exact
+    (team, name) key misses, match on the same team by (1) the name with
+    spaces removed, in either first/last order, then (2) the same last name
+    with one first name a prefix of the other, only when exactly one box
+    player qualifies. The suffix fix is kept. The play-rate table
+    (`q_rates`, shared with ou3) is not recomputed.
+  - **Neutral sites.** ESPN's `neutralSite` games (NBA Cup in Las Vegas,
+    international games; about 5 a season) took the home intercept (~2.1
+    points, ~6 points of P). They are already outside training and replay
+    (Basketball-Reference has no home row for them). **Fix:** a neutral-site
+    game is scored with the intercept set to 0; every other term unchanged.
+  - **Scope and tags.** The margin model's two routes only. Both are
+    refitted by Fit model (v11, new `--inp2` flag) on the same seasons,
+    features, weights, routes, od rule, lead and rookies, with the returning-
+    player and alias fix in talent_diff and av_bpm and the report-name fix in
+    the report route's training terms and live scoring. The model files
+    record `"inputs": "inp2"`; files without it score exactly as before.
+    Tags insert `_inp2` before `_margin` (base
+    `..._rookies_inp2_margin_v11`, report route
+    `..._rookies_qweight_sfx_inp2_margin_avail_v11`, and their neutral-input
+    variants); a neutral-site game adds `_nsite` before `_margin`. Ending
+    `_v11`, inp2 **continues the v11 family**: same rows, rules, thresholds,
+    stages and lock timing; a by-tag split is kept internally. Native first
+    and lock snapshots, probabilities and tags are immutable and never
+    rescored. The totals model (ou3), its matcher and terms, the composite
+    weights and the DFS page are unchanged.
+  - **Data checks.** `validate_data_files.py` adds cross-checks found clean
+    in the sanity check (box minutes/margins mirror and one home team per
+    game, ledger no-vig q recomputes from its prices, spread and moneyline
+    favourites agree, locks before tip and within 5 h) and reports, without
+    failing, implausible saved prices (overround outside 1.00–1.10; one
+    known: 2025-12-03 IND–DEN replay open −305/−305) and team-games with no
+    minutes (2015-16 .. 2017-18 ESPN boxes, ~13%). No data is edited.
+  - **Gate.** Before activation (Fit model with `--inp2` merged to main):
+    data validation, the full test suite, and, after the refit, the usual
+    post-change checks (rescore, rebuild, build, model review, DraftKings
+    and History backtests, a walk-forward G7 comparison of inp2 against the
+    current routes on identical games), reviewed by the owner. No pass rule
+    is set beyond that review.
+
 ## Sources of truth and engineering rules
 
 - **Public matchup context (owner request, 2026-11-01).** Today cards show
