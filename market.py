@@ -126,6 +126,7 @@ def parse_scoreboard(js):
             away=teams.get("away"), home=teams.get("home"),
             away_pts=_int(scores.get("away")), home_pts=_int(scores.get("home")),
             state=status.get("state"), completed=bool(status.get("completed")),
+            neutral_site=bool(comp.get("neutralSite")),
         ))
     return out
 

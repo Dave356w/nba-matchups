@@ -7,6 +7,20 @@ listed players with that status who logged minutes in the report seasons, at
 the report's lead before tip. Tags end `_v11`. The model files carry
 `"version": 11` from the 2026-10-29 refit, and the build scores v11.
 
+**Input fixes inp2** (owner's decision 2026-11-28; CLAUDE.md "Input fixes
+inp2"): three corrections to v11's inputs, active once Fit model runs with
+`inp2` (model files then record `"inputs": "inp2"`; files without it score as
+before). (1) A player with no row in last season's BBR advanced table reads
+the season before (same MP/(MP + 500) shrink), so a star back from a missed
+season is no longer replacement level in talent_diff and av_bpm; ESPN
+"Ronald Holland II" maps to BBR "Ron Holland" (`player_availability.last_bpm`).
+(2) A report name with no exact box match is matched on the same team by the
+name without spaces in either order, then by last name with a prefix first
+name, when exactly one player qualifies (`report_pid`). (3) An ESPN
+neutral-site game is scored with the home intercept at 0 (tag `_nsite`).
+Tags insert `_inp2` before `_margin` and still end `_v11`. The totals model is
+unchanged. `validate_data_files.py` cross-checks box scores and ledger prices.
+
 **Five-hour lock** (owner's decision 2026-10-28; CLAUDE.md "Five-hour lock
 amendment"): tracked bets freeze at the first priced snapshot within 5 h of
 tip (`lock_*` columns), in new ·L rows per test × stage × season; the

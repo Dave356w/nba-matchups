@@ -35,6 +35,10 @@ on:
       avail_years:
         description: 'Box-score / injury-report seasons for the v8 availability logit'
         default: '2023-2026'
+      inp2:
+        description: 'v11 input fixes inp2 (CLAUDE.md 2026-11-28): returning-player BPM, report names, neutral sites; activates them'
+        type: boolean
+        default: false
 
 # Its own queue, not site-build: GitHub keeps one *pending* run per group,
 # so a pending run here was cancelled whenever the hourly build queued.
@@ -93,7 +97,8 @@ jobs:
           # 3-point luck, roster talent, own FT% gap) on the faded rating, every
           # game from game 0, fitted by least squares on the final margin
           # (MODEL.md "v9"; P = Phi(m / sigma)).
-          python nba_composite.py fit-logit --${{ inputs.version }} --years ${{ inputs.logit_years }}
+          python nba_composite.py fit-logit --${{ inputs.version }} --years ${{ inputs.logit_years }} \
+            ${{ inputs.version == 'v11' && inputs.inp2 && '--inp2' || '' }}
       - name: Fit availability model
         run: |
           # Covered games 1+ of the box-score seasons with an NBA injury report;
@@ -105,7 +110,8 @@ jobs:
           # v11 with the report-name suffix fix (CLAUDE.md 2026-11-13): the fixed
           # play-rate table, q_rates_sfx.json (q_rates.json is the earlier one).
           python player_availability.py fit --${{ inputs.version }} --years ${{ inputs.avail_years }} \
-            ${{ inputs.version == 'v11' && '--split-suffix --q-rates diagnostics/questionable_weight/q_rates_sfx.json' || '' }}
+            ${{ inputs.version == 'v11' && '--split-suffix --q-rates diagnostics/questionable_weight/q_rates_sfx.json' || '' }} \
+            ${{ inputs.version == 'v11' && inputs.inp2 && '--inp2' || '' }}
       - name: Fit totals (O/U) model
         id: totals
         # Completed seasons' report terms are read from model/totals_report_terms.csv

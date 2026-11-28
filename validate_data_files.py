@@ -413,6 +413,106 @@ def cell_forward_errors():
         return [f"cell ROI forward log validation crashed: {exc!r}"]
 
 
+# Cross-checks (input fixes inp2 amendment, CLAUDE.md 2026-11-28): invariants
+# the 2026-11-28 sanity check found clean, kept so a regression is caught.
+Q_TOL = 5e-4               # saved q are rounded to 5 decimals; real errors are larger
+OVERROUND = (1.0, 1.10)    # outside: reported as a note, never a failure
+SPREAD_SIGN_MIN = 3.0      # |spread| from which the favourites must agree
+
+
+def _implied(ml):
+    ml = pd.to_numeric(ml, errors="coerce")
+    return np.where(ml < 0, -ml / (100 - ml), 100 / (ml + 100))
+
+
+def box_cross_errors(path):
+    """(errors, notes) for a box file: two teams and one home team per game,
+    the two margins mirror; a note counts team-games with no minutes."""
+    df = pd.read_csv(path, dtype={"game_id": str})
+    g = df.groupby(["game_id", "team"]).agg(home=("home", "first"), margin=("margin", "first"),
+                                            mins=("minutes", "sum")).reset_index()
+    errs, notes = [], []
+    per = g.groupby("game_id").agg(n=("team", "size"),
+                                   homes=("home", lambda h: int(h.astype(str).eq("True").sum())),
+                                   msum=("margin", "sum"))
+    bad = per[(per["n"] != 2) | (per["homes"] != 1) | (per["msum"].abs() > 1e-6)]
+    if len(bad):
+        errs.append(f"{path}: {len(bad)} game(s) without two teams, one home team and "
+                    f"mirrored margins (e.g. {', '.join(bad.index[:3])})")
+    zero = int((g["mins"] < 1).sum())
+    if zero:
+        notes.append(f"{path}: {zero} team-game(s) with no minutes recorded")
+    return errs, notes
+
+
+def ledger_cross_errors(path):
+    """(errors, notes) for a ledger file: each saved no-vig q recomputes from
+    its moneylines, results agree with the scores, locks lie in the 5 h
+    window before tip, and lock/close favourites agree between spread and
+    moneyline from |spread| >= SPREAD_SIGN_MIN; a note lists implausible
+    overrounds."""
+    if not os.path.exists(path):
+        return [], []
+    df = pd.read_csv(path, dtype={"game_id": str})
+    errs, notes = [], []
+    for p in ("pre", "first", "lock", "close"):
+        h, a, q = (f"{p}_home_ml", f"{p}_away_ml", f"{p}_q_home")
+        if not {h, a, q} <= set(df):
+            continue
+        ih, ia = _implied(df[h]), _implied(df[a])
+        qq = pd.to_numeric(df[q], errors="coerce")
+        ok = np.isfinite(ih) & np.isfinite(ia) & qq.notna().to_numpy()
+        off = ok & (np.abs(ih / (ih + ia) - qq.to_numpy()) > Q_TOL)
+        if off.any():
+            errs.append(f"{path}: {p}_q_home differs from its moneylines "
+                        f"({', '.join(df.loc[off, 'game_id'][:3])})")
+    for p in ("pre", "first", "lock", "open", "close"):
+        h, a = f"{p}_home_ml", f"{p}_away_ml"
+        if not {h, a} <= set(df):
+            continue
+        ov = _implied(df[h]) + _implied(df[a])
+        odd = np.isfinite(ov) & ((ov < OVERROUND[0]) | (ov > OVERROUND[1]))
+        if odd.any():
+            notes.append(f"{path}: {p} overround outside {OVERROUND[0]:.2f}-{OVERROUND[1]:.2f} "
+                         f"({', '.join(df.loc[odd, 'game_id'][:5])})")
+    hp, ap, won = (pd.to_numeric(df[c], errors="coerce") for c in ("home_pts", "away_pts",
+                                                                     "home_won"))
+    graded = hp.notna() & ap.notna() & won.notna()
+    if (graded & ((hp > ap).astype(float) != won)).any():
+        errs.append(f"{path}: home_won disagrees with the score")
+    tip = pd.to_datetime(df["tip_utc"], utc=True, errors="coerce")
+    if "lock_snapshot_utc" in df:
+        lock = pd.to_datetime(df["lock_snapshot_utc"], utc=True, errors="coerce")
+        lead = (tip - lock).dt.total_seconds() / 3600
+        out = lead.notna() & ((lead < 0) | (lead > 5.0 + 1e-6))
+        if out.any():
+            errs.append(f"{path}: a lock outside the 5 h before tip "
+                        f"({', '.join(df.loc[out, 'game_id'][:3])})")
+    for p in ("lock", "close"):
+        sp, q = f"{p}_spread", f"{p}_q_home"
+        if not {sp, q} <= set(df):
+            continue
+        s_, q_ = pd.to_numeric(df[sp], errors="coerce"), pd.to_numeric(df[q], errors="coerce")
+        bad = (s_.abs() >= SPREAD_SIGN_MIN) & (((s_ < 0) & (q_ < 0.5)) | ((s_ > 0) & (q_ > 0.5)))
+        if bad.any():
+            errs.append(f"{path}: {p} spread and moneyline favourites disagree "
+                        f"({', '.join(df.loc[bad, 'game_id'][:3])})")
+    return errs, notes
+
+
+def cross_check_errors():
+    """(errors, notes) over the box files and the native, reconstructed and
+    rebuilt ledgers."""
+    errs, notes = [], []
+    for path in sorted(glob.glob(os.path.join("data", "nba_box_[0-9][0-9][0-9][0-9].csv"))):
+        e, n = box_cross_errors(path)
+        errs, notes = errs + e, notes + n
+    for path in (ledger.NATIVE_PATH, ledger.RECON_PATH, ledger.REBUILT_PATH):
+        e, n = ledger_cross_errors(path)
+        errs, notes = errs + e, notes + n
+    return errs, notes
+
+
 def main(argv=None):
     # The build passes --shadow-warn: a bad shadow research file is reported
     # but never holds back the ledger commit (pregame snapshots cannot be
@@ -423,6 +523,16 @@ def main(argv=None):
         for e in shadow:
             print(f"::warning::SHADOW {e}")
         shadow = []
+    # cross-checks: warnings in the build (they never hold back a snapshot
+    # commit), errors on PRs and manual runs
+    cross, notes = cross_check_errors()
+    for n in notes:
+        print(f"note {n}")
+    if shadow_warn:
+        for e in cross:
+            print(f"::warning::CROSS {e}")
+        cross = []
+    shadow = shadow + cross
     errs = shadow + check(ledger.NATIVE_PATH) + check(ledger.RECON_PATH) + check_injuries()
     errs += check_ou_rescore() + check_ou3_rescore()
     errs += check_sleeper()
