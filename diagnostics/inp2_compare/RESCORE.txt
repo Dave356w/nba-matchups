@@ -1,0 +1,21 @@
+Input fixes inp2: rescored rows before and after the inp2 refit, identical games (post-change check).
+Reconstructed: 402fa78 -> 97c134d (Backfill rescore, leave-one-season-out fits). Rebuilt 2026-27: 97c134d -> cbb1963 (hindsight).
+new - old, paired, ± 95%; negative = better. Hindsight, information for the owner; no pass rule.
+
+data/nba_reconstructed.csv: 2450 identical games; new tags: {'fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_avail_v11': 2418, 'fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_v11': 32}
+  |dP| > 0.01: 23, > 0.02: 1, max 0.025; winner changed 5
+    all        n  2450  new - old log loss -0.0000 ± 0.0002  Brier -0.0000 ± 0.0001
+    2025       n  1225  new - old log loss -0.0002 ± 0.0004  Brier -0.0001 ± 0.0002
+    2026       n  1225  new - old log loss +0.0002 ± 0.0002  Brier +0.0001 ± 0.0001
+    games 0-9  n   308  new - old log loss +0.0004 ± 0.0005  Brier +0.0002 ± 0.0002
+    games 10+  n  2142  new - old log loss -0.0001 ± 0.0002  Brier -0.0001 ± 0.0001
+    vs close dk 2026 games 10+ n 964: old +0.0141 ± 0.0105  new +0.0142 ± 0.0105
+    vs close espnbet 2025 games 10+ n 1071: old +0.0126 ± 0.0094  new +0.0124 ± 0.0094
+    vs close espnbet 2026 games 10+ n 107: old -0.0085 ± 0.0309  new -0.0081 ± 0.0308
+data/nba_rebuilt.csv: 281 identical games; new tags: {'fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_avail_v11': 265, 'fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_v11': 16}
+  |dP| > 0.01: 53, > 0.02: 33, max 0.055; winner changed 2
+    all        n   281  new - old log loss -0.0029 ± 0.0026  Brier -0.0014 ± 0.0012
+    2027       n   281  new - old log loss -0.0029 ± 0.0026  Brier -0.0014 ± 0.0012
+    games 0-9  n   156  new - old log loss -0.0031 ± 0.0038  Brier -0.0016 ± 0.0018
+    games 10+  n   125  new - old log loss -0.0026 ± 0.0034  Brier -0.0011 ± 0.0016
+    vs close dk 2027 games 10+ n 125: old -0.0015 ± 0.0269  new -0.0041 ± 0.0260
