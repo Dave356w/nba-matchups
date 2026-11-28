@@ -46,7 +46,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "research"))
+sys.path.append(os.path.join(ROOT, "research"))
 import backfill_history as bf                     # noqa: E402
 import nba_composite as nc                        # noqa: E402
 import player_availability as pav                 # noqa: E402
