@@ -233,6 +233,39 @@ def load_bpm(y, stat="BPM"):
     return parse_advanced(html, stat)
 
 
+# Input fixes inp2 (CLAUDE.md, 2026-11-28). A model file with "inputs": "inp2"
+# was fitted with them; files without it score exactly as before.
+INP2 = "inp2"
+# ESPN box name (norm_name) -> BBR advanced-table name (norm_name): players
+# who played last season by ESPN's box but whose BBR row is spelled apart.
+BPM_ALIASES = {"ronald holland": "ron holland"}
+
+
+def is_inp2(model):
+    """True when a margin-model file was fitted with the inp2 input fixes."""
+    return bool(model) and model.get("inputs") == INP2
+
+
+def with_fallback(last, before, aliases=BPM_ALIASES):
+    """inp2's table for scoring a season: `last` (season y - 1's rows) with
+    each player missing from it read from `before` (season y - 2's), same
+    shrink and replacement level downstream, then ESPN-name aliases."""
+    out = {k: v for k, v in (before or {}).items() if k not in last}
+    out.update(last)
+    for espn, bbr in aliases.items():
+        if espn not in out and bbr in out:
+            out[espn] = out[bbr]
+    return out
+
+
+def last_bpm(season, inp2=False):
+    """The BPM table season `season`'s games read: season - 1's (no
+    lookahead); inp2: season - 2's rows for players season - 1 lacks
+    (returning players) and BPM_ALIASES."""
+    last = load_bpm(season - 1)
+    return with_fallback(last, load_bpm(season - 2)) if inp2 else last
+
+
 # v10 (nba_composite.V10): drafted rookies -- no BPM row last season -- are
 # valued at the rookie-season BPM their pick predicts, a + b log(pick),
 # fitted minutes-weighted on the rookies of earlier seasons only (history
@@ -491,21 +524,23 @@ def roster_talent(pre, bpm):
     return out
 
 
-def preseason_talent(y, opening=None, cache_dir=None, data_dir=None):
+def preseason_talent(y, opening=None, cache_dir=None, data_dir=None, inp2=False):
     """{team: game-0 talent} for season y from its preseason box scores and
-    season y - 1's BPM table; opening defaults to the season's first game."""
+    season y - 1's BPM table (inp2: last_bpm's fallback); opening defaults
+    to the season's first game."""
     if opening is None and not pre_box_file(y, cache_dir, data_dir):
         opening = nc.season_opening(nc.load_logs(y))
     return roster_talent(fetch_preseason_box(y, opening, cache_dir, data_dir),
-                         load_bpm(y - 1))
+                         last_bpm(y, inp2))
 
 
-def season_talent(y, cache_dir=None, rookies=False):
+def season_talent(y, cache_dir=None, rookies=False, inp2=False):
     """talent_fn for season y from its box scores (fetch_box, cached) and
-    season y - 1's BPM table (no lookahead); rookies=True (v10) values
-    drafted rookies by pick (curve on earlier seasons)."""
+    season y - 1's BPM table (no lookahead; inp2: last_bpm's fallback);
+    rookies=True (v10) values drafted rookies by pick (curve on earlier
+    seasons)."""
     box = fetch_box(y, cache_dir=cache_dir or DEFAULT_CACHE)
-    bpm = load_bpm(y - 1)
+    bpm = last_bpm(y, inp2)
     value, _, _ = player_values(box, bpm, rookies_for(y) if rookies else None)
     return talent_fn(box, value, arrival_roles(box, bpm))
 
@@ -991,6 +1026,52 @@ def report_name_to_first_last(name, split=False):
 SPLIT_SUFFIX = "split_suffix"     # model file "report_names" with the fix
 
 
+def report_index(box):
+    """{(team, norm name): player_id} over a box frame (first id per key),
+    the exact keys report names are matched on."""
+    names = {}
+    for r in box.drop_duplicates(["team", "player_id"]).itertuples(index=False):
+        names.setdefault((r.team, norm_name(r.name)), r.player_id)
+    return names
+
+
+def _loose_pid(names, code, report_name, split):
+    """inp2's fallback for a report name with no exact key on team `code`:
+    (1) the name with spaces removed, in either first/last order, then (2)
+    the same last name with one first name a prefix of the other; only a
+    single qualifying box player matches."""
+    last, _, first = str(report_name).partition(",")
+    last = split_suffix(last) if split else last.strip()
+    a, b = norm_name(first), norm_name(last)
+    flat = {(a + b).replace(" ", ""), (b + a).replace(" ", "")}
+    team = [(k, pid) for (t, k), pid in names.items() if t == code]
+    hits = {pid for k, pid in team if k.replace(" ", "") in flat}
+    if len(hits) == 1:
+        return hits.pop()
+    if hits or not a or not b:
+        return None
+    lw, fw = b.split()[-1], a.replace(" ", "")
+    hits = set()
+    for k, pid in team:
+        w = k.split()
+        if len(w) < 2 or w[-1] != lw:
+            continue
+        f = "".join(w[:-1])
+        if f.startswith(fw) or fw.startswith(f):
+            hits.add(pid)
+    return hits.pop() if len(hits) == 1 else None
+
+
+def report_pid(names, code, report_name, split=False, loose=False):
+    """The box player_id a report row names on team `code`, or None: the
+    exact key (report_name_to_first_last, norm_name); loose (inp2) adds
+    _loose_pid when the exact key misses."""
+    pid = names.get((code, norm_name(report_name_to_first_last(report_name, split))))
+    if pid is None and loose:
+        pid = _loose_pid(names, code, report_name, split)
+    return pid
+
+
 def splits_suffix(model):
     """True when a report-route model file was fitted with the suffix fix."""
     return bool(model) and model.get("report_names") == SPLIT_SUFFIX
@@ -1077,16 +1158,15 @@ def fetch_tips(y, cache_dir=None):
 
 
 # --------------------------------------------------------- statuses -------
-def game_statuses(box, tips, archive, lead_minutes, split=False):
+def game_statuses(box, tips, archive, lead_minutes, split=False, loose=False):
     """One row per (game, report-listed player matched to the box): game_id,
     team, player_id, status, played, report time, lead (minutes before tip).
     stats['covered'] is the set of game_ids the report covers (see covers());
     only those may use report-based availability terms. split: the
-    suffix fix (report_name_to_first_last)."""
+    suffix fix (report_name_to_first_last); loose: inp2's name fallback
+    (report_pid)."""
     games = box.drop_duplicates(["game_id", "team"])[["game_id", "date", "team"]]
-    names = {}                                  # (team, norm name) -> player_id
-    for r in box.drop_duplicates(["team", "player_id"]).itertuples(index=False):
-        names.setdefault((r.team, norm_name(r.name)), r.player_id)
+    names = report_index(box)                   # (team, norm name) -> player_id
     played = {(r.game_id, r.player_id): r.minutes > 0
               for r in box.itertuples(index=False)}
     out, stats = [], dict(games=0, with_report=0, listed=0, matched=0, lags=[],
@@ -1136,7 +1216,7 @@ def game_statuses(box, tips, archive, lead_minutes, split=False):
                     or r.status == NOT_SUBMITTED):
                 continue
             stats["listed"] += 1
-            pid = names.get((code, norm_name(report_name_to_first_last(r.player, split))))
+            pid = report_pid(names, code, r.player, split, loose)
             if pid is None:
                 continue
             stats["matched"] += 1
@@ -1211,21 +1291,20 @@ def update_box(y, today, data_dir="data", sleep=0.15):
     return df
 
 
-def od_present(report_rows, box, gid, teams, slate, rates=None, split=False):
+def od_present(report_rows, box, gid, teams, slate, rates=None, split=False,
+               loose=False):
     """{(gid, player_id): 0/1} from report rows for `teams` on `slate`: Out or
     Doubtful -> 0, any other listed status -> 1 (the od rule). With `rates`
     (v11, {status: play rate}): the q rule instead (q_status_p). split: the
-    suffix fix (report_name_to_first_last)."""
-    names = {}
-    for r in box.drop_duplicates(["team", "player_id"]).itertuples(index=False):
-        names.setdefault((r.team, norm_name(r.name)), r.player_id)
+    suffix fix (report_name_to_first_last); loose: inp2's name fallback."""
+    names = report_index(box)
     out = {}
     for r in report_rows.itertuples(index=False):
         code = team_code(r.team)
         if (code not in teams or report_date(r.game_date) != slate
                 or r.status == NOT_SUBMITTED):
             continue
-        pid = names.get((code, norm_name(report_name_to_first_last(r.player, split))))
+        pid = report_pid(names, code, r.player, split, loose)
         if pid is not None:
             out[(gid, pid)] = (q_status_p(r.status, rates) if rates is not None else
                                0.0 if r.status in ("Out", "Doubtful") else 1.0)
@@ -1428,10 +1507,12 @@ class LiveAvailability:
     availability terms) but keeps talent."""
 
     def __init__(self, season, today, now_et, data_dir="data",
-                 report_dir=os.path.join("bbr_cache", "injury_reports"), rookies=None):
+                 report_dir=os.path.join("bbr_cache", "injury_reports"), rookies=None,
+                 inp2=False):
         self.season = season
         self.box = update_box(season, today, data_dir)
-        bpm = load_bpm(season - 1)
+        # inp2: returning players read season - 2's BPM (last_bpm)
+        bpm = last_bpm(season, inp2)
         self.report_dir, self.now_et = report_dir, now_et
         # rookies (v10): (picks, curve) -- drafted rookies valued by pick
         self.value, _, self.bpm_minutes = player_values(self.box, bpm, rookies)
@@ -1450,13 +1531,14 @@ class LiveAvailability:
         except Exception as e:  # noqa: BLE001 - talent still usable
             print(f"injury report unavailable ({e!r})", flush=True)
 
-    def terms(self, gid, home, away, date, tip_utc=None, q_rates=None, split=False):
+    def terms(self, gid, home, away, date, tip_utc=None, q_rates=None, split=False,
+              loose=False):
         """{'av_min', 'av_bpm', 'report'} (home - away), or None -- the base
         model -- when the report does not cover this game (none, empty or
         unparsed, not on it, a team not yet submitted) or a team has no box
         history. v11 (`q_rates`, the fitted table, and the game's tip): the
         q rule at the report's lead before tip instead of od. split: the
-        suffix fix (report_name_to_first_last)."""
+        suffix fix (report_name_to_first_last); loose: inp2's name fallback."""
         if self.report is None:
             return None
         slate = pd.Timestamp(date).strftime("%Y-%m-%d")
@@ -1469,7 +1551,7 @@ class LiveAvailability:
                     ).total_seconds() / 60
             rates = lead_rates(q_rates, lead)
         present = od_present(self.report, self.box, gid, {home, away}, slate, rates,
-                             split=split)
+                             split=split, **({"loose": True} if loose else {}))
         th = upcoming_terms(self.box, home, gid, date, self.value, present)
         ta = upcoming_terms(self.box, away, gid, date, self.value, present)
         if th is None or ta is None:
@@ -1492,16 +1574,18 @@ class LiveAvailability:
 
 
 def season_terms(t, archive, cache_dir=DEFAULT_CACHE, lead_minutes=LEAD_MINUTES,
-                 rookies=False, rates=None, split=False):
+                 rookies=False, rates=None, split=False, inp2=False):
     """Pregame od availability terms (home - away) for every game of season t,
     from box scores before each game and the NBA report at least
     `lead_minutes` before tip. Independent of the composite weights.
     Only games the report covers get terms; the rest fall back to the base
     model (the same routing as LiveAvailability.terms). `rates` (v11,
-    {status: play rate}): the q rule instead of od. split: the suffix fix."""
+    {status: play rate}): the q rule instead of od. split: the suffix fix.
+    inp2: last_bpm's fallback and the loose report-name match."""
     box = fetch_box(t, cache_dir=cache_dir)
-    value, _, _ = player_values(box, load_bpm(t - 1), rookies_for(t) if rookies else None)
-    st, s = game_statuses(box, fetch_tips(t, cache_dir), archive, lead_minutes, split=split)
+    value, _, _ = player_values(box, last_bpm(t, inp2), rookies_for(t) if rookies else None)
+    st, s = game_statuses(box, fetch_tips(t, cache_dir), archive, lead_minutes, split=split,
+                          loose=inp2)
     archive.save()
     av = game_availability(box, value, present=(present_map(st, "q", rates) if rates
                                                 else present_map(st, "od")))
@@ -1538,7 +1622,7 @@ def fit_fixed(G, base, fixed=FIXED_V5, features=None):
 
 def fit(years, cache_dir=DEFAULT_CACHE, lead_minutes=LEAD_MINUTES, phase=True,
         v5=True, v6=True, v8=False, v9=False, v10=False, v11=False, q_rates_file=None,
-        split=False):
+        split=False, inp2=False):
     """Fit model/logit_avail.json on games 10+ of `years` (see module doc).
     phase=True (v4) adds delta * season phase to the v3 features; v5=True
     also adds luck_def and talent_diff (needs the seasons' box scores);
@@ -1556,9 +1640,15 @@ def fit(years, cache_dir=DEFAULT_CACHE, lead_minutes=LEAD_MINUTES, phase=True,
     seasons, instead of downloading every report edition again.
     split=True (with v11; the suffix fix, CLAUDE.md 2026-11-13): every report
     read matches joined suffixes, the play-rate table included (one table,
-    shared with the totals model); the file records "report_names"."""
+    shared with the totals model); the file records "report_names".
+    inp2=True (with v11 and split; CLAUDE.md 2026-11-28): returning players
+    read season y - 2's BPM and report names get the loose match, in the
+    training terms and talent; the play-rate table is unchanged; the file
+    records "inputs": "inp2"."""
     if split and not v11:
         raise SystemExit("--split-suffix needs --v11")
+    if inp2 and not split:
+        raise SystemExit("--inp2 needs --v11 --split-suffix")
     v10 = v10 or v11
     v9 = v9 or v10
     v8 = v8 or v9
@@ -1571,11 +1661,12 @@ def fit(years, cache_dir=DEFAULT_CACHE, lead_minutes=LEAD_MINUTES, phase=True,
     frames = []
     try:
         for t in years:
-            terms, s = season_terms(t, archive, cache_dir, lead_minutes, rookies=v10, split=split)
+            terms, s = season_terms(t, archive, cache_dir, lead_minutes, rookies=v10, split=split,
+                                    inp2=inp2)
             if v8:
                 g = with_terms(nc.fade_v8_games(
-                    t, weights, talent=season_talent(t, cache_dir, rookies=v10),
-                    talent0=preseason_talent(t, cache_dir=cache_dir)), terms)
+                    t, weights, talent=season_talent(t, cache_dir, rookies=v10, inp2=inp2),
+                    talent0=preseason_talent(t, cache_dir=cache_dir, inp2=inp2)), terms)
                 g = g[np.minimum(g["gp_home"], g["gp_away"]) >= 1]
             else:
                 g = with_terms(nc.build_games(
@@ -1610,6 +1701,8 @@ def fit(years, cache_dir=DEFAULT_CACHE, lead_minutes=LEAD_MINUTES, phase=True,
                   "q_rates_source": q_rates_file or "fit"})
         if split:
             m["report_names"] = SPLIT_SUFFIX
+        if inp2:
+            m["inputs"] = INP2
         G["season"] = G["year"]
         save_train(G, feats)
     nc.save_json(m, MODEL_FILE)
@@ -1659,13 +1752,13 @@ def refit(model, extra, train=None):
 
 
 def season_rows(season, before, weights, box, value, talent, talent0, tips, archive,
-                prior_logs=None, lead_minutes=LEAD_MINUTES, split=False):
+                prior_logs=None, lead_minutes=LEAD_MINUTES, split=False, loose=False):
     """Season `season`'s covered games 1+ played before `before`, with the
     report route's features and the margin: the rows v10's refit adds.
     Features as fade_v8_games builds them (games strictly before each date);
     av terms from the last report at least `lead_minutes` before each tip
     (game_statuses), the same od rule as live scoring. split: the suffix
-    fix, as the model file records it."""
+    fix, as the model file records it; loose: inp2's report-name fallback."""
     before = pd.Timestamp(before)
     g = nc.fade_v8_games(season, weights, talent=talent, talent0=talent0,
                          prior_logs=prior_logs)
@@ -1673,7 +1766,7 @@ def season_rows(season, before, weights, box, value, talent, talent0, tips, arch
     played = box[pd.to_datetime(box["date"]) < before]
     if not len(g) or not len(played):
         return pd.DataFrame()
-    st, s = game_statuses(played, tips, archive, lead_minutes, split=split)
+    st, s = game_statuses(played, tips, archive, lead_minutes, split=split, loose=loose)
     av = game_availability(played, value, present=present_map(st, "od"))
     av = av[av["game_id"].isin(s["covered"])]
     out = with_terms(g, av[["slate_date", "home", "away", "av_min", "av_bpm"]])
@@ -1710,6 +1803,9 @@ def main(argv=None):
     ap.add_argument("--split-suffix", action="store_true",
                     help="the report-name suffix fix (CLAUDE.md 2026-11-13): fit --v11 and "
                          "q-rates match suffixes joined to the last name")
+    ap.add_argument("--inp2", action="store_true",
+                    help="fit --v11 --split-suffix with the input fixes (CLAUDE.md "
+                         "2026-11-28): returning players' season y-2 BPM, loose report names")
     a = ap.parse_args(argv)
     if a.cmd == "q-rates":
         years = nc.parse_years(a.years)
@@ -1719,7 +1815,8 @@ def main(argv=None):
         return 0
     fit(nc.parse_years(a.years), a.cache, a.lead_minutes, phase=not a.no_phase,
         v5=not (a.v4 or a.no_phase), v6=not (a.v5 or a.v4 or a.no_phase), v8=a.v8,
-        v9=a.v9, v10=a.v10, v11=a.v11, q_rates_file=a.q_rates, split=a.split_suffix)
+        v9=a.v9, v10=a.v10, v11=a.v11, q_rates_file=a.q_rates, split=a.split_suffix,
+        inp2=a.inp2)
     return 0
 
 

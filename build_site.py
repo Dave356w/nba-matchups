@@ -98,16 +98,42 @@ MODEL_TAG_V11_SFX_AVAIL = ('fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orb
                            'qweight_sfx_margin_avail_v11')
 MODEL_TAG_V11_SFX_NEUTRAL_AVAIL = ('fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_'
                                    'rookies_qweight_sfx_margin_neutral_avail_v11')
+# Input fixes inp2 (CLAUDE.md, 2026-11-28): returning players' BPM, loose
+# report names; continues the v11 family. A neutral-site game (ESPN
+# neutralSite) is scored without the home intercept and adds _nsite.
+
+
+def inp2_tag(tag):
+    """'..._margin_...' -> '..._inp2_margin_...' (an inp2 model file)."""
+    return tag.replace("_margin_", "_inp2_margin_", 1)
+
+
+def nsite_tag(tag):
+    """'..._margin_...' -> '..._nsite_margin_...' (a neutral-site game)."""
+    return tag.replace("_margin_", "_nsite_margin_", 1)
+
+
+MODEL_TAG_V11_INP2 = inp2_tag(MODEL_TAG_V11)
+MODEL_TAG_V11_INP2_NEUTRAL = inp2_tag(MODEL_TAG_V11_NEUTRAL)
+MODEL_TAG_V11_INP2_AVAIL = inp2_tag(MODEL_TAG_V11_SFX_AVAIL)
+MODEL_TAG_V11_INP2_NEUTRAL_AVAIL = inp2_tag(MODEL_TAG_V11_SFX_NEUTRAL_AVAIL)
+INP2_BASE_TAGS = (MODEL_TAG_V11_INP2, nsite_tag(MODEL_TAG_V11_INP2))
+INP2_NEUTRAL_TAGS = (MODEL_TAG_V11_INP2_NEUTRAL, nsite_tag(MODEL_TAG_V11_INP2_NEUTRAL),
+                     MODEL_TAG_V11_INP2_NEUTRAL_AVAIL,
+                     nsite_tag(MODEL_TAG_V11_INP2_NEUTRAL_AVAIL))
+INP2_AVAIL_TAGS = (MODEL_TAG_V11_INP2_AVAIL, nsite_tag(MODEL_TAG_V11_INP2_AVAIL),
+                   MODEL_TAG_V11_INP2_NEUTRAL_AVAIL,
+                   nsite_tag(MODEL_TAG_V11_INP2_NEUTRAL_AVAIL))
 NEUTRAL_TAGS = (MODEL_TAG_V9_NEUTRAL, MODEL_TAG_V9_NEUTRAL_AVAIL,
                 MODEL_TAG_V10_NEUTRAL, MODEL_TAG_V10_NEUTRAL_AVAIL,
                 MODEL_TAG_V11_NEUTRAL, MODEL_TAG_V11_NEUTRAL_AVAIL,
-                MODEL_TAG_V11_SFX_NEUTRAL_AVAIL)
+                MODEL_TAG_V11_SFX_NEUTRAL_AVAIL) + INP2_NEUTRAL_TAGS
 PRESEASON_TAG = 'fourfactors_hl25_b2b_carry25_preseason_g0'
 AVAIL_TAGS = (MODEL_TAG_V3, MODEL_TAG_V4_AVAIL, MODEL_TAG_V5_AVAIL,
               MODEL_TAG_V6_AVAIL, MODEL_TAG_V8_AVAIL, MODEL_TAG_V9_AVAIL,
               MODEL_TAG_V9_NEUTRAL_AVAIL, MODEL_TAG_V10_AVAIL, MODEL_TAG_V10_NEUTRAL_AVAIL,
               MODEL_TAG_V11_AVAIL, MODEL_TAG_V11_NEUTRAL_AVAIL,
-              MODEL_TAG_V11_SFX_AVAIL, MODEL_TAG_V11_SFX_NEUTRAL_AVAIL)
+              MODEL_TAG_V11_SFX_AVAIL, MODEL_TAG_V11_SFX_NEUTRAL_AVAIL) + INP2_AVAIL_TAGS
 ACTIVE_TAGS = [MODEL_TAG]          # set by main() from the fitted model files
 TEAM_NAMES = {
     "ATL": "Hawks", "BOS": "Celtics", "BRK": "Nets", "CHO": "Hornets",
@@ -207,6 +233,8 @@ def is_v11(model):
 def neutral_tag(model, avail):
     """The neutral-input tag of a v9 / v10 / v11 route."""
     if is_v11(model):
+        if pav.is_inp2(model):
+            return MODEL_TAG_V11_INP2_NEUTRAL_AVAIL if avail else MODEL_TAG_V11_INP2_NEUTRAL
         if avail and pav.splits_suffix(model):
             return MODEL_TAG_V11_SFX_NEUTRAL_AVAIL
         return MODEL_TAG_V11_NEUTRAL_AVAIL if avail else MODEL_TAG_V11_NEUTRAL
@@ -223,6 +251,8 @@ def is_early_talent(early):
 def model_tag(model, avail=False):
     """The tag for a row scored by `model` (the availability logit if avail)."""
     if is_v11(model):
+        if pav.is_inp2(model):
+            return MODEL_TAG_V11_INP2_AVAIL if avail else MODEL_TAG_V11_INP2
         if avail and pav.splits_suffix(model):
             return MODEL_TAG_V11_SFX_AVAIL
         return MODEL_TAG_V11_AVAIL if avail else MODEL_TAG_V11
@@ -246,6 +276,9 @@ def active_tags(model, avail_model, fallback=None, early=None):
     including the v4 fallback's when the base model is v5 and the v7 early
     tag when the early logit has talent."""
     if is_v11(model):
+        if pav.is_inp2(model):
+            return [MODEL_TAG_V11_INP2, MODEL_TAG_V11_INP2_AVAIL, MODEL_TAG_V11_INP2_NEUTRAL,
+                    MODEL_TAG_V11_INP2_NEUTRAL_AVAIL]
         if pav.splits_suffix(avail_model):
             return [MODEL_TAG_V11, MODEL_TAG_V11_SFX_AVAIL, MODEL_TAG_V11_NEUTRAL,
                     MODEL_TAG_V11_SFX_NEUTRAL_AVAIL]
@@ -355,11 +388,13 @@ def complete_logs(logs, year, today, finals=None, now=None):
 
 def score_game_v8(logs, home, away, date, weights, model, prior_logs=None,
                   avail_model=None, avail=None, opening=None, talent=None,
-                  talent0=None, half_life=None):
+                  talent0=None, half_life=None, neutral_site=False):
     """Primary faded-rating scorer, including game 0. Missing optional inputs
     are neutral-filled within the same model; missing core ratings abstain.
     v9 emits both P and margin, with a new tag only when filling was needed.
     No carryover probability is written and no fallback model is loaded.
+    neutral_site (inp2 model files only; ESPN neutralSite): the route's home
+    intercept is set to 0 and the tag gains _nsite (nsite_tag).
     """
     hl = model.get("half_life", nc.HALF_LIFE) if half_life is None else half_life
     date = pd.Timestamp(date)
@@ -416,6 +451,9 @@ def score_game_v8(logs, home, away, date, weights, model, prior_logs=None,
     out["model_tag"] = model_tag(use, avail=use is avail_model)
     if is_v9(use) and (bool(neutral.iloc[0]) or injury_filled):
         out["model_tag"] = neutral_tag(use, use is avail_model)
+    if neutral_site and pav.is_inp2(use) and nc.is_margin(use):
+        use = dict(use, intercept=0.0)        # no home court at a neutral site
+        out["model_tag"] = nsite_tag(out["model_tag"])
     xs = [[vals[f] for f in use["features"]]]
     p = float(nc.predict(use, xs)[0])
     if nc.is_margin(use):                 # v9: the model's own home margin
@@ -430,8 +468,10 @@ def score_game_v8(logs, home, away, date, weights, model, prior_logs=None,
 
 def score_game(logs, home, away, date, weights, model, half_life=None,
                early=None, prior_logs=None, avail_model=None, avail=None,
-               opening=None, talent=None, fallback=None, carry=None, talent0=None):
-    """Daily v9 score; legacy models are available only to archived studies."""
+               opening=None, talent=None, fallback=None, carry=None, talent0=None,
+               neutral_site=False):
+    """Daily v9 score; legacy models are available only to archived studies.
+    neutral_site: ESPN's flag (inp2 files score it without the home edge)."""
     if not is_v8(model):
         from research.legacy_scoring import score_legacy_game
         return score_legacy_game(logs, home, away, date, weights, model, half_life,
@@ -439,7 +479,7 @@ def score_game(logs, home, away, date, weights, model, half_life=None,
                                  talent, fallback, carry, talent0)
     return score_game_v8(logs, home, away, date, weights, model, prior_logs,
                          avail_model, avail, opening, talent, talent0,
-                         half_life=half_life)
+                         half_life=half_life, neutral_site=neutral_site)
 
 
 # ------------------------------------------------------------- pipeline ----
@@ -497,7 +537,8 @@ def route(row, model):
         tag = row.get("model_tag")
         return ("neutral" if tag in NEUTRAL_TAGS else
                 "avail" if tag in AVAIL_TAGS else
-                "base" if tag in (MODEL_TAG_V8, MODEL_TAG_V9, MODEL_TAG_V10, MODEL_TAG_V11)
+                "base" if tag in (MODEL_TAG_V8, MODEL_TAG_V9, MODEL_TAG_V10, MODEL_TAG_V11,
+                                  *INP2_BASE_TAGS)
                 else "carry" if tag == MODEL_TAG else "v4")
     if min(row.get("gp_home", 0), row.get("gp_away", 0)) < nc.MIN_GAMES:
         return "early"
@@ -538,13 +579,21 @@ def score_slate(today, weights, model, now=None, finals=None):
         except Exception as e:  # noqa: BLE001
             log(f"last-season logs failed ({e!r}); early games abstain")
     avail_model, live = load_avail(), None
+    # inp2 (CLAUDE.md 2026-11-28): both routes share the live talent, so the
+    # fixes apply only when both files were fitted with them.
+    if avail_model is not None and pav.is_inp2(model) != pav.is_inp2(avail_model):
+        log("inp2 flag differs between model/logit.json and model/logit_avail.json; "
+            "scoring both without the input fixes")
+        model = {k: v for k, v in model.items() if k != "inputs"}
+        avail_model = {k: v for k, v in avail_model.items() if k != "inputs"}
+    inp2 = pav.is_inp2(model)
     if avail_model is not None or is_v5(model):     # v5 needs box-score talent
         try:
             rookies = (pav.rookies_for(season_for(today), model.get("rookies"))
                        if is_v10(model) else None)
             live = pav.LiveAvailability(season_for(today), today,
                                         now.astimezone(ET).replace(tzinfo=None),
-                                        rookies=rookies)
+                                        rookies=rookies, inp2=inp2)
             log(f"availability: report {live.report_time} "
                 f"({0 if live.report is None else len(live.report)} rows); "
                 f"BPM covers {100 * live.bpm_minutes:.0f}% of minutes")
@@ -570,7 +619,8 @@ def score_slate(today, weights, model, now=None, finals=None):
             try:
                 # v11 only: earlier versions call exactly as before
                 terms = (live.terms(g["game_id"], g["home"], g["away"], today,
-                                    tip_utc=g["tip_utc"], q_rates=q_rates, split=split)
+                                    tip_utc=g["tip_utc"], q_rates=q_rates, split=split,
+                                    loose=inp2)
                          if q_rates else
                          live.terms(g["game_id"], g["home"], g["away"], today))
             except Exception as e:  # noqa: BLE001
@@ -579,7 +629,8 @@ def score_slate(today, weights, model, now=None, finals=None):
                             prior_logs=prior, avail_model=avail_model,
                             avail=None if terms is None else
                             {k: terms[k] for k in ("av_min", "av_bpm")},
-                            opening=opening, talent=talent, talent0=talent0))
+                            opening=opening, talent=talent, talent0=talent0,
+                            neutral_site=bool(g.get("neutral_site"))))
         # decision-time record (ledger first_report_utc / first_route): the
         # report edition this build read, whether or not it covered the game
         r["report_utc"] = report_utc(getattr(live, "report_time", None))
@@ -658,7 +709,8 @@ def refit_avail(avail_model, today, weights, live, prior=None):
         try:
             extra = pav.season_rows(season_for(today), today, weights, live.box, live.value,
                                     live.talent, live.talent0, tips, archive, prior,
-                                    split=pav.splits_suffix(avail_model))
+                                    split=pav.splits_suffix(avail_model),
+                                    loose=pav.is_inp2(avail_model))
         finally:
             archive.save()
         m = pav.refit(avail_model, extra)

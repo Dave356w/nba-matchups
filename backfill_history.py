@@ -89,7 +89,7 @@ def reconstruct_season_v8(y, terms=None, walk_forward=False, talent=None,
                           phase_years=PHASE_YEARS, report_years=REPORT_YEARS,
                           game_years=GAME_YEARS, margin=False, v10=False, v11=False,
                           split=False,
-                          score_terms=None):
+                          score_terms=None, inp2=False):
     """Reconstruct with the same v9 base/report arms as live scoring.
     Optional missing terms contribute zero and receive neutral-input tags;
     core missing inputs abstain. Fits exclude the test season (or use only
@@ -102,6 +102,10 @@ def reconstruct_season_v8(y, terms=None, walk_forward=False, talent=None,
     v11=True (with v10): season y's report route is scored with
     `score_terms[y]` (the q rule) while every fit, the per-slate refit
     included, reads the od `terms`, as the build does.
+    inp2=True (with v11 and split; CLAUDE.md 2026-11-28): talent reads
+    returning players' season y - 2 BPM and rows carry the inp2 tags
+    (`terms` / `score_terms` must be built with inp2). Replays have no
+    neutral-site games (Basketball-Reference has no home row for them).
     """
     v10 = v10 or v11
     margin = margin or v10
@@ -112,7 +116,13 @@ def reconstruct_season_v8(y, terms=None, walk_forward=False, talent=None,
                    (build_site.MODEL_TAG_V10, build_site.MODEL_TAG_V10_AVAIL) if v10 else
                    (build_site.MODEL_TAG_V9, build_site.MODEL_TAG_V9_AVAIL) if margin
                    else (build_site.MODEL_TAG_V8, build_site.MODEL_TAG_V8_AVAIL))
-    tag_n, tag_nav = ((build_site.MODEL_TAG_V11_NEUTRAL, build_site.MODEL_TAG_V11_SFX_NEUTRAL_AVAIL)
+    if inp2:
+        if not (v11 and split):
+            raise SystemExit("inp2 needs v11 and the suffix fix")
+        tag, tag_av = build_site.MODEL_TAG_V11_INP2, build_site.MODEL_TAG_V11_INP2_AVAIL
+    tag_n, tag_nav = ((build_site.MODEL_TAG_V11_INP2_NEUTRAL,
+                       build_site.MODEL_TAG_V11_INP2_NEUTRAL_AVAIL) if inp2 else
+                      (build_site.MODEL_TAG_V11_NEUTRAL, build_site.MODEL_TAG_V11_SFX_NEUTRAL_AVAIL)
                       if v11 and split else
                       (build_site.MODEL_TAG_V11_NEUTRAL, build_site.MODEL_TAG_V11_NEUTRAL_AVAIL)
                       if v11 else
@@ -129,7 +139,8 @@ def reconstruct_season_v8(y, terms=None, walk_forward=False, talent=None,
     def tal(t):
         if t not in memo:
             try:
-                memo[t] = pav.season_talent(t, rookies=True) if v10 else pav.season_talent(t)
+                memo[t] = (pav.season_talent(t, rookies=True, inp2=inp2) if v10
+                           else pav.season_talent(t))
             except Exception as e:  # noqa: BLE001 - rows fall back
                 print(f"season {t}: no talent ({e!r})", flush=True)
                 memo[t] = None
@@ -138,7 +149,7 @@ def reconstruct_season_v8(y, terms=None, walk_forward=False, talent=None,
     def tal0(t):
         if t not in memo0:
             try:
-                memo0[t] = pav.preseason_talent(t)
+                memo0[t] = pav.preseason_talent(t, inp2=inp2)
             except Exception as e:  # noqa: BLE001 - game 0 falls back
                 print(f"season {t}: no preseason rosters ({e!r})", flush=True)
                 memo0[t] = {}
@@ -358,6 +369,12 @@ def main(argv=None):
         split = v11 and pav.splits_suffix(nc.load_json(pav.MODEL_FILE))
     except (FileNotFoundError, ValueError):
         split = False
+    # input fixes inp2 (CLAUDE.md 2026-11-28): only when both fitted files say so
+    try:
+        inp2 = (split and pav.is_inp2(nc.load_json("logit.json"))
+                and pav.is_inp2(nc.load_json(pav.MODEL_FILE)))
+    except (FileNotFoundError, ValueError):
+        inp2 = False
     terms = None
     if not a.no_avail:
         archive = pav.ReportArchive(os.path.join(a.cache, "injury_reports"))
@@ -368,7 +385,7 @@ def main(argv=None):
             for t in sorted(set(REPORT_YEARS) | {y for y in a.seasons if y > max(REPORT_YEARS)}):
                 try:
                     terms[t], s = (pav.season_terms(t, archive, a.cache, rookies=True,
-                                                    split=split) if v10
+                                                    split=split, inp2=inp2) if v10
                                    else pav.season_terms(t, archive, a.cache))
                 except Exception as e:  # noqa: BLE001 - that season scores without the report
                     if t in REPORT_YEARS:
@@ -395,7 +412,7 @@ def main(argv=None):
                                     split=split)
                 rates = pav.lead_rates(table, pav.LEAD_MINUTES)
                 score_terms[y], _ = pav.season_terms(y, archive, a.cache, rookies=True, rates=rates,
-                                                     split=split)
+                                                     split=split, inp2=inp2)
                 print(f"season {y}: v11 q rates {rates} (from {others})", flush=True)
         finally:
             archive.save()
@@ -405,7 +422,7 @@ def main(argv=None):
     def season(y):
         if v8:
             return reconstruct_season_v8(y, terms=terms, margin=margin, v10=v10, v11=v11,
-                                         score_terms=score_terms, split=split)
+                                         score_terms=score_terms, split=split, inp2=inp2)
         return reconstruct_season(y, terms=terms, v5=not a.v4, v6=not (a.v4 or a.v5),
                                   v7=not (a.v4 or a.v5 or a.v6))
     if a.rescore:

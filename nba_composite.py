@@ -770,12 +770,17 @@ def main():
         s.add_argument("--v11", action="store_true",
                        help="as --v10, with the model files marked version 11 (v10 plus "
                             "Questionable weighting on the report route)")
+        s.add_argument("--inp2", action="store_true",
+                       help="fit-logit --v11: the input fixes (CLAUDE.md 2026-11-28): "
+                            "returning players read season y-2's BPM in talent_diff")
         s.add_argument("--box-cache", default=None,
                        help="--v5: directory of box_<season>.csv (default research/output)")
     a = ap.parse_args()
     SLEEP = a.sleep
     if getattr(a, "v11", False):
         a.v10 = True
+    if getattr(a, "inp2", False) and not getattr(a, "v11", False):
+        sys.exit("--inp2 needs --v11")
 
     if a.cmd == "download":
         for y in parse_years(a.years):
@@ -825,8 +830,9 @@ def main():
             import player_availability as pav   # lazy: it imports this module
             G = pd.concat([fade_v8_games(y, weights, a.half_life,
                                          talent=pav.season_talent(y, a.box_cache,
-                                                                  rookies=a.v10),
-                                         talent0=pav.preseason_talent(y, cache_dir=a.box_cache))
+                                                                  rookies=a.v10, inp2=a.inp2),
+                                         talent0=pav.preseason_talent(y, cache_dir=a.box_cache,
+                                                                      inp2=a.inp2))
                            for y in parse_years(a.years)])
             feats = V6_FEATURES
             G = G[np.isfinite(G[feats].to_numpy(float)).all(axis=1)]
@@ -850,6 +856,8 @@ def main():
         if a.v10:
             m.update({"version": V11 if a.v11 else V10, "orb": ORB_PCT,
                       "rookies": pav.rookie_meta(max(parse_years(a.years)) + 1)})
+        if a.inp2:
+            m["inputs"] = pav.INP2
         save_json(m, "logit.json")
         coefs = ", ".join(f"{f}={c:+.4f}" for f, c in zip(m["features"], m["coef"]))
         sig = f"  sigma={m['sigma']:.2f} (margin model)" if is_margin(m) else ""
