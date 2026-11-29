@@ -31,6 +31,13 @@ already that recent and holds a DraftKings spread, and retries it once PRETIP_RE
 the game is still more than MIN_BEFORE from tip. One build covers every
 game it reaches; games sharing a tip share the build.
 
+TIP-LOCK BUILD (tip-lock amendment, 2026-11-29). The tracked pick is the
+last valid snapshot within 2 h of tip (ledger tlock_*), so the shift also
+dispatches one build TIPLOCK_LEAD before each tip, unless the game's tip lock
+is already that recent, and retries it once TIPLOCK_RETRY_SECONDS later; the
+pre-tip build then follows. Either one landing gives the game its tip lock;
+without both, the 5 h lock is the fallback.
+
 WHAT IT DOES NOT CHANGE. The lock is still the first pregame snapshot within
 five hours of tip with current game logs (ledger.upsert_pregame; a stale-log
 snapshot leaves the game unlocked, so it is retried like a failed build), and
@@ -69,6 +76,13 @@ RETRY_SECONDS = 30 * 60
 PRETIP_LEAD = timedelta(minutes=20)
 PRETIP_RETRY_SECONDS = 6 * 60
 PRETIP = ":pretip"     # suffix of a game's pre-tip key in plan()'s `due`
+# Tip lock (CLAUDE.md amendment, 2026-11-29): the tracked pick is the last
+# valid snapshot within 2 h of tip, so one more build TIPLOCK_LEAD before each
+# tip (beside the pre-tip one) gives the window a second chance when GitHub
+# drops runs; retried once after TIPLOCK_RETRY_SECONDS while still unsaved.
+TIPLOCK_LEAD = timedelta(minutes=60)
+TIPLOCK_RETRY_SECONDS = 20 * 60
+TIPLOCK = ":tiplock"   # suffix of a game's tip-lock key in plan()'s `due`
 # Longest sleep between slate re-reads (tip times and the ledger move).
 RECHECK_SECONDS = 30 * 60
 # After a failed dispatch, come back soon rather than at the next target.
@@ -174,8 +188,19 @@ def pretip_done(row, tip):
     return snap is not None and snap >= tip - PRETIP_LEAD and has_dk_spread(row)
 
 
+def tiplock_done(row, tip):
+    """The game's tip lock (ledger tlock_*) already holds a snapshot taken
+    within TIPLOCK_LEAD of tip."""
+    snap = parse_utc((row or {}).get("tlock_snapshot_utc"))
+    return snap is not None and snap >= tip - TIPLOCK_LEAD
+
+
 def retry_after(key):
-    return timedelta(seconds=PRETIP_RETRY_SECONDS if key.endswith(PRETIP) else RETRY_SECONDS)
+    if key.endswith(PRETIP):
+        return timedelta(seconds=PRETIP_RETRY_SECONDS)
+    if key.endswith(TIPLOCK):
+        return timedelta(seconds=TIPLOCK_RETRY_SECONDS)
+    return timedelta(seconds=RETRY_SECONDS)
 
 
 def plan(games, rows, day, now):
@@ -200,7 +225,9 @@ def plan(games, rows, day, now):
             continue
         gid, row = g["game_id"], rows.get(g["game_id"])
         need_lock, need_pretip = not locked(row), not pretip_done(row, tip)
-        if not (need_lock or need_pretip):
+        # the 60-minute build: needed only until a build after it has landed
+        need_tiplock = not tiplock_done(row, tip) and not pretip_done(row, tip)
+        if not (need_lock or need_pretip or need_tiplock):
             continue
         pending.append(gid)
         if need_lock:
@@ -209,6 +236,13 @@ def plan(games, rows, day, now):
                 due.append(gid)
             else:
                 openings.append(opens)
+        if need_tiplock:
+            at = tip - TIPLOCK_LEAD
+            if now >= at:
+                if now < tip - PRETIP_LEAD:       # the pre-tip build takes over after
+                    due.append(gid + TIPLOCK)
+            else:
+                openings.append(at)
         if need_pretip:
             at = tip - PRETIP_LEAD
             if now >= at:

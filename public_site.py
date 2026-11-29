@@ -240,6 +240,10 @@ def unit_se(units):
     return float(np.std(units, ddof=1) / math.sqrt(len(units)))
 
 
+# Tip lock (CLAUDE.md, 2026-11-29): each live pick's lock timing, as labelled.
+LOCK_LABEL = {"5 h": "5 h lock", "tip": "tip lock", "5 h fallback": "5 h lock (fallback)"}
+
+
 class PublicSite:
     def __init__(self, ui, native, today, built, model_ok=True, context=None, injuries=None, replay=None):
         self.ui, self.today, self.built, self.model_ok = ui, today, built, model_ok
@@ -247,6 +251,12 @@ class PublicSite:
         self.native = native.copy() if native is not None else ledger.empty()
         if len(self.native):
             self.native = self.native[self.native["basis"].eq("native")]
+        # Tip lock (CLAUDE.md, 2026-11-29): records and picks read the tracked
+        # lock; the calibration cells, the card's cell record and the shadow
+        # records stay on the 5 h lock they were registered on (raw_native,
+        # and lock5_* in the tracked view).
+        self.raw_native = self.native
+        self.native = analysis.tracked_locks(self.native)
         self.season = ui.season_for(today)
         day = self.native[self.native.slate_date.astype(str).eq(today)]
         self.context = context if context is not None else MatchupContext.saved(day)
@@ -260,7 +270,7 @@ class PublicSite:
         # reader's browser computes it from ESPN's live score (display only)
         self.live_fit = live_wp.load()
         self.predictions = analysis.moneyline_model_predictions(self.native, replay)
-        self.calibration = wp_calibration.RollingCalibration(self.native, replay)
+        self.calibration = wp_calibration.RollingCalibration(self.raw_native, replay)
         # the O/U rows of the live totals model: ou3's once Fit model has
         # written it (or a native lock carries it), else ou2's
         self.ou = "ou3" if analysis.ou3_active(self.native) else "ou2"
@@ -378,8 +388,11 @@ class PublicSite:
             tag = str(row.get("lock_model_tag", ""))
             tip = pd.to_datetime(row.get("tip_utc"), utc=True, errors="coerce")
             started = final or (pd.notna(tip) and self.built_utc >= tip)
-            why = ("The 5 h lock used an earlier model." if pd.notna(row.get("lock_p_home")) and not tag.endswith(analysis.FAMILY_TAGS) else
-                   "No valid five-hour lock was saved before tip." if started else
+            tip_era = str(row.get("slate_date")) >= analysis.TIP_LOCK_FROM
+            why = ("The lock used an earlier model." if pd.notna(row.get("lock_p_home")) and not tag.endswith(analysis.FAMILY_TAGS) else
+                   ("No valid snapshot was saved within 5 hours of tip." if tip_era else
+                    "No valid five-hour lock was saved before tip.") if started else
+                   "The ML pick freezes at tip: the last valid snapshot within 2 hours of tip, or the 5-hour lock if there is none." if tip_era else
                    "The ML pick freezes at the first valid snapshot within 5 hours of tip.")
             tracking = f"<div class='forecast-only'><b>Forecast only</b><span>{why}</span></div>"
         if len(self.predictions):
@@ -390,8 +403,20 @@ class PublicSite:
                 priced = analysis.model_prediction_moneyline(saved).iloc[0]
                 lock_price = u.ml_txt(priced.ml) if pd.notna(priced.ml) else 'price unavailable'
                 outcome = 'awaiting result' if result == 'Pending' else result
-                tracking = (f"<div class='tracked-box lock-summary'><strong class='tracked-label'>Locked pick: {u.esc(pick.prediction)} {lock_price} · {outcome}</strong>"
-                            f"<small>Saved {u.tip_pt(pick.get('lock_snapshot_utc'))} · {u.pct(pick.prediction_p)} at lock · "
+                tip = pd.to_datetime(row.get("tip_utc"), utc=True, errors="coerce")
+                started = final or (pd.notna(tip) and self.built_utc >= tip)
+                timing = str(pick.get('lock_timing', '5 h'))
+                # tip lock (CLAUDE.md, 2026-11-29): the pick moves until tip
+                label, when = (("Locked pick", "at lock") if started or timing == '5 h' else
+                               ("Current pick, freezes at tip", "now") if timing == 'tip' else
+                               ("Pick so far", "at the 5-hour lock"))
+                note = ("" if timing == '5 h' else
+                        " · last snapshot within 2 hours of tip" if timing == 'tip' and started else
+                        " · updates until tip" if timing == 'tip' else
+                        " · 5-hour lock (no snapshot within 2 hours of tip)" if started else
+                        " · replaced by the last snapshot within 2 hours of tip")
+                tracking = (f"<div class='tracked-box lock-summary' data-lock-timing='{u.esc(timing)}'><strong class='tracked-label'>{label}: {u.esc(pick.prediction)} {lock_price} · {outcome}</strong>"
+                            f"<small>Saved {u.tip_pt(pick.get('lock_snapshot_utc'))} · {u.pct(pick.prediction_p)} {when}{note} · "
                             f"{'Public record' if stage in analysis.PUBLIC_STAGES else 'Not in the public record'} · 1 unit</small></div>")
         book = "DraftKings" if dk else "DraftKings unavailable; no market"
         q = number("pre_q_home") if dk else np.nan
@@ -434,7 +459,8 @@ class PublicSite:
         the current forecast and price and says so."""
         u = self.ui
         locked = None
-        if pd.notna(pd.to_datetime(row.get('lock_snapshot_utc'), utc=True, errors='coerce')):
+        five = cell_forward.five_hour  # the 5 h lock, also on the tracked view
+        if pd.notna(pd.to_datetime(five(row, 'lock_snapshot_utc'), utc=True, errors='coerce')):
             locked = cell_forward.lock_view(row)
         view = locked if locked is not None else row
         if locked is not None:
@@ -455,7 +481,7 @@ class PublicSite:
         head = f"{who}, all teams · past results, not a forecast"
         if locked is not None:
             timing = (f"<span data-cell-timing='lock'>At the 5-hour lock · "
-                      f"{u.tip_pt(row.get('lock_snapshot_utc'))}</span>")
+                      f"{u.tip_pt(five(row, 'lock_snapshot_utc'))}</span>")
         elif (str(row.get('game_id')) in analysis.VOID_LOCKS
               or pd.notna(pd.to_numeric(row.get('home_won'), errors='coerce'))
               or pd.to_datetime(row.get('tip_utc'), utc=True, errors='coerce') <= self.built_utc):
@@ -575,7 +601,7 @@ class PublicSite:
         u = self.ui
         day = self.native[self.native.slate_date.astype(str).eq(self.today)]
         title = pd.Timestamp(self.today).strftime("%A, %B %-d")
-        body = self.head(title, "Model win chances for each game. Picks lock five hours before tip.", True).replace("class='public-head'", "class='public-head today-head'")
+        body = self.head(title, "Model win chances for each game. Picks freeze at tip, from the last valid snapshot within 2 hours of tip.", True).replace("class='public-head'", "class='public-head today-head'")
         body += ("<div class='public-intro today-intro'><p>DraftKings prices · Pacific time<span class='intro-extra'> · Record: every game after each team’s opener</span>"
                  "<span data-scores-asof hidden> · Scores as of <time></time></span></p>"
                  "<span class='intro-links'><a href='performance.html'>ML performance →</a><a href='how-it-works.html'>How to read →</a></span></div>")
@@ -614,7 +640,7 @@ class PublicSite:
         d = analysis.model_prediction_moneyline(analysis.public_predictions(self.predictions), by="source")
         body = self.prediction_moneyline_note(d)
         if not len(d):
-            return body + "<div class='public-empty'><h3>No locked v11 predictions yet</h3><p>Predictions appear here after a valid five-hour snapshot is saved.</p></div>"
+            return body + "<div class='public-empty'><h3>No locked v11 predictions yet</h3><p>Predictions appear here once a valid locked snapshot is saved.</p></div>"
         options = (("source", "Record source", [("live", "Saved live locks"),("replay", "Historical replay")]),
                    ("season", "Prediction season", [("all", "All seasons")]+[(str(s),u.season_txt(s)) for s in sorted(set(d.season.astype(int)), reverse=True)]),
                    ("outcome", "Prediction outcome", [("all", "All outcomes"),("win", "Win"),("loss", "Loss"),("pending", "Pending")]))
@@ -638,13 +664,14 @@ class PublicSite:
             else:
                 closing = '—<small>' + ('Close unavailable' if done else 'Awaiting close') + '</small>'
             replay = r.prediction_source == 'replay'
+            lock_label = LOCK_LABEL.get(str(r.get('lock_timing', '5 h')), '5 h lock')
             source_q_home = pd.to_numeric(r.get('close_q_home' if replay else 'lock_q_home'), errors='coerce')
             source_book = r.get('close_book' if replay else 'lock_book')
             same_home = r.prediction == r.home
             source_q = (source_q_home if same_home else 1-source_q_home) if source_book == 'dk' and 0 < source_q_home < 1 else np.nan
             close_q = (q if same_home else 1-q) if r.get('close_book') == 'dk' and 0 < q < 1 else np.nan
-            comparison = (f"{u.esc(r.prediction)}<small>Model: {u.pct(r.prediction_p)} · {'replay' if replay else '5 h lock'}</small>"
-                          f"<small>Market implied: {u.pct(source_q)} · {'close' if replay else '5 h lock'} · no vig</small>")
+            comparison = (f"{u.esc(r.prediction)}<small>Model: {u.pct(r.prediction_p)} · {'replay' if replay else lock_label}</small>"
+                          f"<small>Market implied: {u.pct(source_q)} · {'close' if replay else lock_label} · no vig</small>")
             if not replay:
                 comparison += f"<small>Market implied: {u.pct(close_q)} · close · no vig</small>"
             provenance = (f"Historical replay<small>{u.esc(r.basis)} · DraftKings close</small>" if replay else
@@ -670,7 +697,7 @@ class PublicSite:
         u = self.ui
         if pd.isna(r.ml):
             return ["—<small>No DraftKings price at the lock</small>", "—"]
-        price = f"<small>{u.ml_txt(r.ml)} · {'replay close' if r.prediction_source == 'replay' else '5 h lock'}</small>"
+        price = f"<small>{u.ml_txt(r.ml)} · {'replay close' if r.prediction_source == 'replay' else LOCK_LABEL.get(str(r.get('lock_timing', '5 h')), '5 h lock')}</small>"
         if pd.isna(r.ml_units):
             return ["—" + price, "—"]
         return [f"{r.ml_units:+.2f}u" + price,
@@ -679,13 +706,13 @@ class PublicSite:
     def source_note(self):
         """The two public sources and the games 1+ scope (owner approval,
         2026-11-13): never pooled, the replay labelled as hindsight."""
-        return ("<p class='public-note' data-source-note><b>Saved live locks</b> are the picks saved five hours before tip, at those prices. "
+        return ("<p class='public-note' data-source-note><b>Saved live locks</b> are the picks saved before tip, at those prices: five hours before tip until November 29, 2026, and from November 30 the last valid snapshot within 2 hours of tip (the 5-hour lock if there is none). "
                 "<b>Historical replay</b> runs the v11 model on past games at DraftKings closing prices: hindsight, shown separately and never added to the live record. "
                 "The ML rule was chosen after historical outcomes were known, so neither is a pure forward test. "
                 "Both count every game after each team’s opener; the registered rule tracks games with both teams at 10+ separately.</p>")
 
     def prediction_moneyline_note(self, d):
-        return ("<p class='public-note' data-prediction-moneyline><b>v11 moneyline record · flat 1u · games 1+.</b> Saved live locks use five-hour lock prices; "
+        return ("<p class='public-note' data-prediction-moneyline><b>v11 moneyline record · flat 1u · games 1+.</b> Saved live locks use their lock prices (5 h until November 29, 2026; the last snapshot within 2 h of tip from November 30); "
                 "historical replay uses closing prices and is shown separately. <a href='performance.html'>ML performance →</a></p>"
                 "<details class='public-note'><summary>How to read this table</summary>"
                 "<p>Model and market probabilities refer to the same selected team; Actual result is that team’s Win or Loss. Market implied probabilities remove the bookmaker’s margin. A realized win rate is measured across games on ML stats.</p>"
@@ -720,7 +747,7 @@ class PublicSite:
                 ml = analysis.model_prediction_moneyline_summary(subset)
                 record = f"{r['w']}–{r['l']}" if r['n'] else '—'
                 roi = f"{100 * ml['roi']:+.1f}%" if ml else '—'
-                timing = 'Saved five-hour prices' if source == 'live' else 'Reconstructed at closing prices'
+                timing = 'Saved lock prices' if source == 'live' else 'Reconstructed at closing prices'
                 body += (f"<article><h3>{name}</h3><p>Games 1+ · {season_label}</p>"
                          f"<p><strong>{record}</strong> W/L · <strong>{roi}</strong> ROI</p>"
                          f"<p>{r['n']} graded · {r['pending']} pending · {ml['n'] if ml else 0} priced</p><p>{timing}</p></article>")
@@ -743,7 +770,7 @@ class PublicSite:
         r = analysis.model_prediction_summary(part)
         ml = analysis.model_prediction_moneyline_summary(part)
         if not len(part):
-            return "<div class='public-empty'><h3>No predictions in this view yet</h3><p>Games enter once both teams have played their opener and a valid five-hour prediction is saved.</p></div>"
+            return "<div class='public-empty'><h3>No predictions in this view yet</h3><p>Games enter once both teams have played their opener and a valid locked prediction is saved.</p></div>"
         roi = f"{100 * ml['roi']:+.1f}%" if ml else '—'
         units = f"{ml['units']:+.2f}u" if ml else '—'
         record = f"{r['w']}–{r['l']}" if r['n'] else '—'
@@ -784,7 +811,7 @@ class PublicSite:
                      + ''.join(f"<tr><td>{name}</td><td>{c['model'][key]:.4f}</td><td>{c['market'][key]:.4f}</td></tr>"
                                for key, name in [('logloss', 'Log loss'), ('brier', 'Brier score')]) + '</tbody></table>'
                      "<details><summary>What these scores mean</summary><p>Log loss and Brier score measure how well probabilities match outcomes; lower is better. "
-                     "The closing market is a later benchmark than a five-hour pick: it has seen more news.</p></details>")
+                     "The closing market is a later benchmark than a locked pick: it has seen more news.</p></details>")
         else:
             body += "<p class='public-note'>The market comparison appears when graded games have usable DraftKings closing prices.</p>"
         body += "</section>"
@@ -917,7 +944,7 @@ class PublicSite:
                        "Each square stakes 1 unit on the model’s selected team; both WP bands refer to that same team, across all NBA teams. "
                        "Market WP removes the bookmaker’s margin. Below 50% includes model-picked market underdogs. "
                        "Uses the current source and season filters (games 1+), then keeps the latest 50 or 100 graded priced games per cell, ordered by slate date and game ID, or all of them; pending and unpriced games are excluded. "
-                       "Live uses five-hour lock probabilities and prices; replay uses historical model forecasts and closing prices.</p></details></section>")
+                       "Live uses lock probabilities and prices; replay uses historical model forecasts and closing prices.</p></details></section>")
 
     def stage(self, hyp, season):
         u = self.ui
@@ -1015,7 +1042,7 @@ class PublicSite:
         body += """<div class='guide'><section><h2>The ML record</h2>
 <p>The public record counts every game after each team’s season opener: early-season games and games with both teams at 10+ together. Opening games (each team’s first game) appear on Today as forecasts only. The registered ML rule, frozen on November 10, 2026, counts only games where both teams have completed at least 10 games; it is tracked separately and unchanged. Since November 13, 2026 the public pages show games 1+.</p>
 <p>Pick the team with the higher v11 win probability; at exactly 50%, pick the home team. Track a flat <b>1 unit</b> at its saved DraftKings moneyline, with both prices available. There is no edge, favorite, confidence or price-band filter.</p>
-<p>A live pick freezes at the first valid priced snapshot within 5 hours of tip whose game data include every completed game. Later forecasts and closing prices never replace it. A missing lock or price means no ML return; a forecast without a price still keeps its winner W/L.</p>
+<p>A live pick freezes at tip at the last valid priced snapshot taken within 2 hours of tip whose game data include every completed game; if no such snapshot was saved (scheduled builds can be dropped), the first valid priced snapshot within 5 hours of tip whose game data include every completed game is used instead. Until November 29, 2026 every pick froze at that 5-hour snapshot; from November 30, 2026 picks lock at tip (owner decision, November 29, 2026), and both timings continue in the same record. Later forecasts and closing prices never replace a frozen pick. A missing lock or price means no ML return; a forecast without a price still keeps its winner W/L.</p>
 <p>This rule was frozen on November 10, 2026 after reviewing historical results. Future model families need a separate decision. Accuracy is a forecast measure; it does not establish a profitable bet.</p></section>
 <section><h2>Reading ML performance</h2>""" + self.source_note() + """
 <p>The default is the <b>saved live record across seasons</b>. Live and replay summaries appear side by side and are never added together. Every game counts once: a native game is never replaced by a replay, including when its live lock is missing or void.</p>

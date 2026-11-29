@@ -18,9 +18,10 @@ def _game(gid, tip, state="pre"):
 
 
 def _row(gid, tip, locked=False, ou_locked=None, slate=DAY, snapshot=None,
-         book="dk", spread="-4.5"):
+         book="dk", spread="-4.5", tlock=None):
     ou_locked = locked if ou_locked is None else ou_locked
     return {"game_id": gid, "slate_date": slate, "tip_utc": ledger.fmt_utc(tip),
+            "tlock_snapshot_utc": ledger.fmt_utc(tlock) if tlock else "",
             "home_won": "", "snapshot_utc": ledger.fmt_utc(snapshot) if snapshot else "",
             "pre_book": book, "pre_spread": spread,
             "lock_snapshot_utc": "2026-10-29T19:30:00Z" if locked else "",
@@ -56,7 +57,12 @@ class Sim:
                 old = self.rows.get(g["game_id"]) or _row(g["game_id"], g["tip"])
                 lock = ws.locked(old) or (self.lock_on_build and self.now >= g["tip"] - ws.LOCK_LEAD)
                 snap = self.now if self.refresh else ws.parse_utc(old.get("snapshot_utc"))
-                self.rows[g["game_id"]] = _row(g["game_id"], g["tip"], locked=lock, snapshot=snap)
+                # the tip lock: rewritten by every saving build within 2 h of tip
+                tl = (self.now if self.refresh and self.lock_on_build
+                      and self.now >= g["tip"] - timedelta(hours=ledger.TIP_LOCK_LEAD_HOURS)
+                      else ws.parse_utc(old.get("tlock_snapshot_utc")))
+                self.rows[g["game_id"]] = _row(g["game_id"], g["tip"], locked=lock, snapshot=snap,
+                                               tlock=tl)
         return True
 
     def run(self, shift=ws.SHIFT_SECONDS):
@@ -98,8 +104,10 @@ def test_plan_dues_open_windows_and_rowless_games_and_skips_locked_ones():
     assert pending == ["a", "b", "c", "d"]
     assert due == ["a", "d"]                    # d has no ledger row yet
     pre = lambda t: t - ws.PRETIP_LEAD          # noqa: E731
-    assert openings == sorted([pre(tip), pre(tip), later - ws.LOCK_LEAD + ws.OPEN_MARGIN,
-                               pre(later), pre(later)])
+    tl = lambda t: t - ws.TIPLOCK_LEAD          # noqa: E731
+    assert openings == sorted([pre(tip), pre(tip), tl(tip), tl(tip),
+                               later - ws.LOCK_LEAD + ws.OPEN_MARGIN,
+                               pre(later), pre(later), tl(later), tl(later)])
 
 
 def test_plan_needs_both_locks_and_falls_back_to_the_ledger_slate():
@@ -115,7 +123,8 @@ def test_plan_dues_the_pretip_build_until_a_recent_snapshot_is_saved():
     games = [_game("a", tip)]
     at = tip - ws.PRETIP_LEAD
     before = ws.plan(games, {"a": _row("a", tip, locked=True, snapshot=T0)}, DAY, T0)
-    assert before == (["a"], [], [at])
+    # the 60-minute tip-lock build is already due 30 minutes before tip
+    assert before == (["a"], ["a" + ws.TIPLOCK], [at])
     old = {"a": _row("a", tip, locked=True, snapshot=at - timedelta(minutes=1))}
     assert ws.plan(games, old, DAY, at) == (["a"], ["a" + ws.PRETIP], [])
     fresh = {"a": _row("a", tip, locked=True, snapshot=at)}
@@ -132,11 +141,14 @@ def test_one_build_per_window_at_each_opening_then_the_shift_ends():
     games = [_game(g, t) for g, t in zip("abc", tips)]
     rows = {g["game_id"]: _row(g["game_id"], g["tip"]) for g in games}
     sim = Sim(games, rows)
-    assert sim.run(shift=10 * 3600) == 4      # one long shift (relays are tested below)
-    # one build per lock window and one per distinct tip: shared tips share builds
+    assert sim.run(shift=10 * 3600) == 6      # one long shift (relays are tested below)
+    # one build per lock window and two per distinct tip (60 and 20 minutes
+    # before it): shared tips share builds
     assert [t for t, _ in sim.sent] == [tips[0] - ws.LOCK_LEAD + ws.OPEN_MARGIN,
                                        tips[2] - ws.LOCK_LEAD + ws.OPEN_MARGIN,
+                                       tips[0] - ws.TIPLOCK_LEAD,
                                        tips[0] - ws.PRETIP_LEAD,
+                                       tips[2] - ws.TIPLOCK_LEAD,
                                        tips[2] - ws.PRETIP_LEAD]
     assert all(ws.locked(r) for r in rows.values())
     assert all(ws.pretip_done(r, g["tip"]) for r, g in zip(rows.values(), games))
@@ -145,8 +157,9 @@ def test_one_build_per_window_at_each_opening_then_the_shift_ends():
 def test_a_shift_starting_inside_a_window_builds_at_once():
     tip = T0 + timedelta(hours=2)
     sim = Sim([_game("a", tip)], {})
-    assert sim.run() == 2
-    assert sim.sent == [(T0, ws.BUILD_WORKFLOW), (tip - ws.PRETIP_LEAD, ws.BUILD_WORKFLOW)]
+    assert sim.run() == 3
+    assert sim.sent == [(T0, ws.BUILD_WORKFLOW), (tip - ws.TIPLOCK_LEAD, ws.BUILD_WORKFLOW),
+                        (tip - ws.PRETIP_LEAD, ws.BUILD_WORKFLOW)]
 
 
 def test_an_unlocked_game_is_retried_until_tip_and_failed_dispatches_soon():
@@ -158,9 +171,11 @@ def test_an_unlocked_game_is_retried_until_tip_and_failed_dispatches_soon():
     assert builds[0] == T0
     assert sim.sent[1] == (T0 + timedelta(seconds=ws.RETRY_SECONDS), "build.yml (failed)")
     assert builds[1] == sim.sent[1][0] + timedelta(seconds=ws.FAILED_SECONDS)
-    lock_retries = [b for b in builds[1:] if b < tip - ws.PRETIP_LEAD]
+    lock_retries = [b for b in builds[1:] if b <= tip - ws.PRETIP_LEAD]
     gaps = [(b - a).total_seconds() for a, b in zip(lock_retries, lock_retries[1:])]
-    assert gaps and all(g == ws.RETRY_SECONDS for g in gaps)
+    # the unlocked game is never left more than RETRY_SECONDS without a build
+    assert gaps and all(0 < g <= ws.RETRY_SECONDS for g in gaps)
+    assert tip - ws.TIPLOCK_LEAD in builds      # the tip-lock build lands
     assert tip - ws.PRETIP_LEAD in builds       # the pre-tip build still lands
     assert builds[-1] < tip - ws.MIN_BEFORE
 
@@ -191,16 +206,18 @@ def test_a_failed_pretip_fetch_gets_its_retry():
         rows["a"] = dict(rows["a"], pre_spread="")
         return ok
     sim.send = blank
-    assert sim.run() == 2
-    assert [t for t, _ in sim.sent] == [tip - ws.PRETIP_LEAD,
+    assert sim.run() == 3            # the tip-lock build at tip - 60 min saved its lock
+    assert [t for t, _ in sim.sent] == [tip - ws.TIPLOCK_LEAD, tip - ws.PRETIP_LEAD,
                                        tip - ws.PRETIP_LEAD + timedelta(seconds=ws.PRETIP_RETRY_SECONDS)]
 
 
 def test_a_pretip_build_that_saves_nothing_is_retried_once_before_tip():
     tip = T0 + timedelta(hours=1)
     sim = Sim([_game("a", tip)], {"a": _row("a", tip, locked=True, snapshot=T0)}, refresh=False)
-    assert sim.run() == 2
-    assert [t for t, _ in sim.sent] == [tip - ws.PRETIP_LEAD,
+    assert sim.run() == 4            # the tip-lock and pre-tip builds, each retried once
+    assert [t for t, _ in sim.sent] == [tip - ws.TIPLOCK_LEAD,
+                                       tip - ws.TIPLOCK_LEAD + timedelta(seconds=ws.TIPLOCK_RETRY_SECONDS),
+                                       tip - ws.PRETIP_LEAD,
                                        tip - ws.PRETIP_LEAD + timedelta(seconds=ws.PRETIP_RETRY_SECONDS)]
     assert all(t < tip - ws.MIN_BEFORE for t, _ in sim.sent)
 
@@ -267,3 +284,19 @@ def test_build_starts_a_shift_without_risking_the_ledger_commit():
     assert "watch_slate.py --check" in step and "gh workflow run watch.yml" in step
     # the schedule stays an independent path
     assert "cron: '13,43 11-23 * * *'" in wf and "group: site-build" in wf
+
+
+def test_tiplock_build_lands_inside_the_tip_lock_window_and_hands_over():
+    # tip lock (CLAUDE.md, 2026-11-29): the 60-minute build sits inside the
+    # 2-hour window, its one retry lands before the pre-tip build takes over
+    assert ws.TIPLOCK_LEAD < timedelta(hours=ledger.TIP_LOCK_LEAD_HOURS)
+    assert ws.TIPLOCK_LEAD - timedelta(seconds=ws.TIPLOCK_RETRY_SECONDS) > ws.PRETIP_LEAD
+    assert ws.TIPLOCK_LEAD - 2 * timedelta(seconds=ws.TIPLOCK_RETRY_SECONDS) <= ws.PRETIP_LEAD
+    assert "tlock_snapshot_utc" in ledger.TLOCK_COLUMNS
+    tip = T0 + timedelta(hours=1)
+    assert not ws.tiplock_done(_row("a", tip, locked=True), tip)
+    assert not ws.tiplock_done(_row("a", tip, tlock=tip - timedelta(minutes=90)), tip)
+    assert ws.tiplock_done(_row("a", tip, tlock=tip - ws.TIPLOCK_LEAD), tip)
+    # once the pre-tip snapshot is saved nothing more is due for the game
+    fresh = _row("a", tip, locked=True, snapshot=tip - ws.PRETIP_LEAD)
+    assert ws.plan([_game("a", tip)], {"a": fresh}, DAY, tip - ws.PRETIP_LEAD) == ([], [], [])

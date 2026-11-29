@@ -326,6 +326,18 @@ def as_of(*frames):
     return (max(snaps) if snaps else "none", max(slates) if slates else "none")
 
 
+def tip_lock_block(native):
+    """Tip-lock amendment (CLAUDE.md, 2026-11-29): how the tracked locks
+    split by timing from analysis.TIP_LOCK_FROM (internal split)."""
+    counts = analysis.lock_timing_counts(native)
+    if not counts:
+        return [f"== TIP LOCK: tracked picks from the {analysis.TIP_LOCK_FROM} slate read the "
+                "last valid snapshot within 2 h of tip, else the 5 h lock; no game yet"]
+    parts = ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+    return [f"== TIP LOCK: tracked picks from the {analysis.TIP_LOCK_FROM} slate read the "
+            f"last valid snapshot within 2 h of tip, else the 5 h lock: {parts}"]
+
+
 def blend_block(native):
     """The blend shadow record (docs/blend_wp_forward_registration.md):
     internal research beside the records, never pooled with them. +/- 1 SE
@@ -387,9 +399,12 @@ def report_text(native, recon, pre=None, tags=()):
              "pages: all of 2024-25 and 2025-26 before 25 Nov are left out; their "
              "rows stay in data/nba_reconstructed.csv.",
              ""]
-    nv, rv = analysis.market_view(native), analysis.market_view(recon)
-    for block in (native_block(nv), hypotheses_block(native, recon),
-                  blend_block(native), reconstructed_block(rv)):
+    # tip lock (CLAUDE.md, 2026-11-29): the tracked tests read the tracked
+    # lock; the blend shadow stays on the 5 h lock it was registered on
+    tracked = analysis.tracked_locks(native)
+    nv, rv = analysis.market_view(tracked), analysis.market_view(recon)
+    for block in (native_block(nv), hypotheses_block(tracked, recon),
+                  tip_lock_block(native), blend_block(native), reconstructed_block(rv)):
         lines += block + [""]
     return "\n".join(lines)
 

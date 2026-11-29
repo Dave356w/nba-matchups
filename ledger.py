@@ -187,6 +187,26 @@ _OU_SOURCE = {"snapshot_utc": "snapshot_utc", "tag": "ou_tag", "total": "ou_tota
               "over": "pre_ou_over", "under": "pre_ou_under"}
 OU_FIRST_SOURCE = {f"first_ou_{k}": v for k, v in _OU_SOURCE.items()}
 OU_LOCK_SOURCE = {f"lock_ou_{k}": v for k, v in _OU_SOURCE.items()}
+# Schema before the tip lock: `load` reads it with tlock_* blank and the next
+# save writes the current schema (2026-11-29).
+PRE_TLOCK_COLUMNS = list(COLUMNS)
+# Tip lock (CLAUDE.md amendment, 2026-11-29): the twelve lock_* fields of the
+# LAST pregame snapshot taken within TIP_LOCK_LEAD_HOURS of tip that meets
+# the lock conditions (a model P, a price, current game logs). Each such
+# snapshot rewrites them until tip; at tip they freeze with every pregame
+# column, and grading never writes them. The records read them from
+# analysis.TIP_LOCK_FROM, with lock_* (the 5 h lock, unchanged) as fallback.
+TIP_LOCK_LEAD_HOURS = 2
+TLOCK_COLUMNS = ["t" + c for c in LOCK_COLUMNS]
+TLOCK_SOURCE = {"t" + c: v for c, v in
+                {"lock_snapshot_utc": "snapshot_utc", "lock_model_tag": "model_tag",
+                 "lock_p_home": "p_home", "lock_book": "pre_book",
+                 "lock_home_ml": "pre_home_ml", "lock_away_ml": "pre_away_ml",
+                 "lock_q_home": "pre_q_home", "lock_report_utc": "report_utc",
+                 "lock_route": "route", "lock_spread": "pre_spread",
+                 "lock_home_spread_odds": "pre_home_spread_odds",
+                 "lock_away_spread_odds": "pre_away_spread_odds"}.items()}
+COLUMNS = COLUMNS + TLOCK_COLUMNS
 SEEN_COLUMNS = ["seen_utc", "seen_note"]
 FIRST_COLUMNS = (COLUMNS[COLUMNS.index("first_snapshot_utc"):
                          COLUMNS.index("seen_utc")] + FIRST_SPREAD_COLUMNS)
@@ -217,7 +237,9 @@ TEXT_COLUMNS = ("pre_book", "close_book", "first_book", "first_model_tag",
                 "seen_utc", "seen_note", "lock_snapshot_utc", "lock_model_tag",
                 "lock_book", "lock_report_utc", "lock_route", "ou_tag",
                 "first_ou_snapshot_utc", "first_ou_tag", "first_ou_book",
-                "lock_ou_snapshot_utc", "lock_ou_tag", "lock_ou_book")
+                "lock_ou_snapshot_utc", "lock_ou_tag", "lock_ou_book",
+                "tlock_snapshot_utc", "tlock_model_tag", "tlock_book", "tlock_report_utc",
+                "tlock_route")
 SPREAD_COLUMNS = ["close_spread", "close_home_spread_odds",
                   "close_away_spread_odds"]
 # Schema before the Kalshi columns: `load` reads it with them blank and the
@@ -243,7 +265,8 @@ PREGAME_COLUMNS = ([c for c in COLUMNS[:COLUMNS.index("pre_q_home") + 1]]
                    + PREGAME_SPREAD_COLUMNS
                    + MARGIN_COLUMNS + OU_PRE_COLUMNS)
 GRADE_COLUMNS = [c for c in COLUMNS
-                 if c not in PREGAME_COLUMNS and c not in WRITE_ONCE_COLUMNS and c not in CARRY_COLUMNS and c not in KALSHI_COLUMNS]
+                 if c not in PREGAME_COLUMNS and c not in WRITE_ONCE_COLUMNS and c not in CARRY_COLUMNS and c not in KALSHI_COLUMNS
+                 and c not in TLOCK_COLUMNS]
 
 
 # Pregame injury snapshots: one row per listed player (or one "NONE" row per
@@ -282,9 +305,9 @@ def load(path):
         return empty()
     df = pd.read_csv(path, dtype={"game_id": str})
     legacy = "close_book" not in df.columns
-    for c in COLUMNS:
-        if c not in df.columns:
-            df[c] = np.nan
+    missing = [c for c in COLUMNS if c not in df.columns]
+    if missing:          # older schemas: add the new columns blank, in one step
+        df = pd.concat([df, pd.DataFrame(np.nan, index=df.index, columns=missing)], axis=1)
     for c in TEXT_COLUMNS:
         df[c] = df[c].astype(object)
     if legacy:
@@ -321,7 +344,9 @@ def upsert_pregame(led, rows, now=None, basis="native"):
     replaced only while its game is still before tip AND ungraded, so once a
     game starts its pregame record is frozen for good. The first snapshot
     with a model P and a price fills `first_*` once; later ones never do.
-    The first such snapshot within LOCK_LEAD_HOURS of tip fills `lock_*` once.
+    The first such snapshot within LOCK_LEAD_HOURS of tip fills `lock_*` once;
+    every such snapshot within TIP_LOCK_LEAD_HOURS rewrites `tlock_*` (the
+    tip lock: the last one before tip, frozen at tip).
     The O/U total fills `first_ou_*` / `lock_ou_*` the same way, on its own
     condition (ou_ready). A new row also gets `seen_*` once. Optional keys of a row: `report_utc`
     and `route` (copied to first_*), `price_note` (why it has no price),
@@ -356,6 +381,7 @@ def upsert_pregame(led, rows, now=None, basis="native"):
         stale = r.get("stale_logs")
         logs_ok = not (isinstance(stale, str) and stale.strip())
         in_lock = logs_ok and now >= tip - timedelta(hours=LOCK_LEAD_HOURS)
+        in_tlock = logs_ok and now >= tip - timedelta(hours=TIP_LOCK_LEAD_HOURS)
         hit = led.index[led["game_id"].astype(str) == gid]
         if len(hit):
             old = led.loc[hit[0]]
@@ -376,6 +402,11 @@ def upsert_pregame(led, rows, now=None, basis="native"):
                     if led[c].dtype != object:
                         led[c] = led[c].astype(object)
                     led.at[hit[0], c] = src[LOCK_SOURCE[c]]
+            if usable and in_tlock:          # the tip lock: the latest such snapshot
+                for c in TLOCK_COLUMNS:
+                    if led[c].dtype != object:
+                        led[c] = led[c].astype(object)
+                    led.at[hit[0], c] = src[TLOCK_SOURCE[c]]
             for ok, cols, source in ((ou_usable, OU_FIRST_COLUMNS, OU_FIRST_SOURCE),
                                      (ou_usable and in_lock, OU_LOCK_COLUMNS, OU_LOCK_SOURCE)):
                 if ok and pd.isna(old[cols[0]]):
@@ -390,6 +421,8 @@ def upsert_pregame(led, rows, now=None, basis="native"):
             if usable and in_lock:
                 for c in LOCK_COLUMNS:
                     rec[c] = src[LOCK_SOURCE[c]]
+            for c in TLOCK_COLUMNS:
+                rec[c] = src[TLOCK_SOURCE[c]] if usable and in_tlock else np.nan
             if ou_usable:
                 for c in OU_FIRST_COLUMNS:
                     rec[c] = src[OU_FIRST_SOURCE[c]]

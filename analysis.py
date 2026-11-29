@@ -227,6 +227,55 @@ def scoring(h):
     )
 
 
+# Tip lock (CLAUDE.md amendment, 2026-11-29): from this slate the tracked
+# records read the last valid snapshot within 2 h of tip (ledger tlock_*),
+# with the game's 5 h lock as fallback. The 5 h lock columns stay as written.
+TIP_LOCK_FROM = "2026-11-30"
+LOCK_TIMINGS = ("5 h", "tip", "5 h fallback")
+
+
+def tracked_locks(native):
+    """The records' view of a ledger: a copy whose lock_* columns hold each
+    game's tracked lock. Slates from TIP_LOCK_FROM read tlock_* when the game
+    has one, else keep the 5 h lock (fallback); earlier slates keep the 5 h
+    lock. lock5_* keep the 5 h lock's own values for the records registered
+    on it (cell record, calibration cells, shadow records), and lock_timing
+    names each row's source: "5 h", "tip", "5 h fallback" or "" (no lock).
+    Idempotent; nothing is written back to the ledger."""
+    import ledger
+    if native is None or "lock_timing" in native.columns:
+        return native
+    g = native.copy()
+    for c in ledger.LOCK_COLUMNS:
+        g["lock5_" + c[len("lock_"):]] = g[c]
+    has5 = g["lock_snapshot_utc"].notna()
+    g["lock_timing"] = np.where(has5, "5 h", "")
+    if not len(g) or "tlock_snapshot_utc" not in g.columns:
+        return g
+    after = g["slate_date"].astype(str).ge(TIP_LOCK_FROM)
+    tip = after & g["tlock_snapshot_utc"].notna()
+    text = ("lock_snapshot_utc", "lock_model_tag", "lock_book", "lock_report_utc",
+            "lock_route")
+    for c in ledger.LOCK_COLUMNS:
+        g[c] = g[c].astype(object)
+        g.loc[tip, c] = g.loc[tip, "t" + c].to_numpy()
+        if c not in text:
+            g[c] = pd.to_numeric(g[c], errors="coerce")
+    g.loc[tip, "lock_timing"] = "tip"
+    g.loc[after & ~tip & has5, "lock_timing"] = "5 h fallback"
+    return g
+
+
+def lock_timing_counts(native):
+    """{timing: games} for the native v11-family locks from TIP_LOCK_FROM:
+    the internal split the tip-lock amendment keeps (tip vs 5 h fallback)."""
+    g = tracked_locks(native)
+    if g is None or not len(g):
+        return {}
+    g = g[g["slate_date"].astype(str).ge(TIP_LOCK_FROM) & g["basis"].eq("native")]
+    return {k: int(v) for k, v in g["lock_timing"].replace("", "missed").value_counts().items()}
+
+
 def model_predictions(native):
     """Every native v11 winner forecast at its frozen five-hour lock.
 

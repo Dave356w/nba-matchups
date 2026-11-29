@@ -3579,6 +3579,9 @@ def write_research(native, recon, today, model_ok, pre=None, out_dir=None):
     out_dir = Path(out_dir) if out_dir is not None else OUT_DIR.parent / "diagnostics" / "site"
     out_dir.mkdir(parents=True, exist_ok=True)
     built = datetime.now(PT).strftime("%a %b %-d, %Y · %-I:%M %p PT")
+    raw = native
+    # tip lock (CLAUDE.md, 2026-11-29): the tracked tests read the tracked lock
+    native = analysis.tracked_locks(native)
     (out_dir / "index.html").write_text(render_index(native, today, built, model_ok,
                                                      recon, ledger.load_injuries()))
     rebuilt = ledger.load(ledger.REBUILT_PATH)
@@ -3593,7 +3596,7 @@ def write_research(native, recon, today, model_ok, pre=None, out_dir=None):
     (out_dir / "model.html").write_text(render_model(native, recon, built))
     # The quotable plain-text readout, as the sibling projects keep it:
     # published beside the pages; main() also commits it under data/.
-    text = report.report_text(native, recon, pre, ACTIVE_TAGS)
+    text = report.report_text(raw, recon, pre, ACTIVE_TAGS)
     (out_dir / report.REPORT_NAME).write_text(text, encoding="utf-8")
     return text
 
