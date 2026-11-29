@@ -87,12 +87,16 @@ def check(path):
     elif list(df.columns) == ledger.PRE_LOCK_COLUMNS:
         print(f"note {path}: pre-lock schema; lock_* columns added (blank) on "
               "the next write")
+    elif list(df.columns) == ledger.PRE_TLOCK_COLUMNS:
+        print(f"note {path}: pre-tip-lock schema; tlock_* columns added (blank) on "
+              "the next write")
     elif list(df.columns) == ledger.PRE_OU_COLUMNS:
         print(f"note {path}: pre-O/U schema; the O/U columns are added (blank) on "
               "the next write")
     elif list(df.columns) != ledger.COLUMNS:
         errs.append(f"{path}: columns differ from ledger.COLUMNS")
-    if list(df.columns) in (ledger.COLUMNS, ledger.PRE_OU_COLUMNS, ledger.PRE_LOCK_COLUMNS,
+    if list(df.columns) in (ledger.COLUMNS, ledger.PRE_TLOCK_COLUMNS, ledger.PRE_OU_COLUMNS,
+                            ledger.PRE_LOCK_COLUMNS,
                             ledger.PRE_MARGIN_COLUMNS,
                             ledger.PRE_CARRY_COLUMNS,
                             ledger.PRE_PREGAME_SPREAD_COLUMNS,
@@ -455,7 +459,7 @@ def ledger_cross_errors(path):
         return [], []
     df = pd.read_csv(path, dtype={"game_id": str})
     errs, notes = [], []
-    for p in ("pre", "first", "lock", "close"):
+    for p in ("pre", "first", "lock", "tlock", "close"):
         h, a, q = (f"{p}_home_ml", f"{p}_away_ml", f"{p}_q_home")
         if not {h, a, q} <= set(df):
             continue
@@ -488,6 +492,13 @@ def ledger_cross_errors(path):
         if out.any():
             errs.append(f"{path}: a lock outside the 5 h before tip "
                         f"({', '.join(df.loc[out, 'game_id'][:3])})")
+    if "tlock_snapshot_utc" in df:
+        tl = pd.to_datetime(df["tlock_snapshot_utc"], utc=True, errors="coerce")
+        lead = (tip - tl).dt.total_seconds() / 3600
+        out = lead.notna() & ((lead < 0) | (lead > ledger.TIP_LOCK_LEAD_HOURS + 1e-6))
+        if out.any():
+            errs.append(f"{path}: a tip lock outside the {ledger.TIP_LOCK_LEAD_HOURS} h "
+                        f"before tip ({', '.join(df.loc[out, 'game_id'][:3])})")
     for p in ("lock", "close"):
         sp, q = f"{p}_spread", f"{p}_q_home"
         if not {sp, q} <= set(df):

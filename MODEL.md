@@ -21,6 +21,13 @@ neutral-site game is scored with the home intercept at 0 (tag `_nsite`).
 Tags insert `_inp2` before `_margin` and still end `_v11`. The totals model is
 unchanged. `validate_data_files.py` cross-checks box scores and ledger prices.
 
+**Tip lock** (owner's decision 2026-11-29; CLAUDE.md "Tip lock"): from the
+2026-11-30 slate the tracked picks (ML rule, model-prediction record, H5·3,
+H2·F·5) read the last valid snapshot within 2 h of tip (`tlock_*`, rewritten
+until tip, frozen at tip), with the 5 h lock as fallback
+(`analysis.tracked_locks`). The 5 h lock is still written once; the O/U test
+and the shadow records stay on it. Timing only, not prediction maths.
+
 **Five-hour lock** (owner's decision 2026-10-28; CLAUDE.md "Five-hour lock
 amendment"): tracked bets freeze at the first priced snapshot within 5 h of
 tip (`lock_*` columns), in new ·L rows per test × stage × season; the

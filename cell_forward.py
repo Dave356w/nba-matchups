@@ -35,18 +35,34 @@ def _number(value):
     return pd.to_numeric(value, errors='coerce')
 
 
+def five_hour(row, key):
+    """A lock_* field of the row's 5 h lock: lock5_* on the records' tracked
+    view (analysis.tracked_locks, tip-lock amendment 2026-11-29), where lock_*
+    may hold the tip lock; lock_* on a plain ledger row. This log and the
+    card's cell record are registered on the 5 h lock."""
+    alt = 'lock5_' + key[len('lock_'):]
+    try:
+        has = alt in row
+    except TypeError:
+        has = False
+    return row.get(alt) if has else row.get(key)
+
+
 def lock_view(row):
-    """The row as its lock saw it: lock P, tag, book and prices in the
+    """The row as its 5 h lock saw it: lock P, tag, book and prices in the
     fields RollingCalibration.estimate reads; None without a valid lock."""
     if str(row.get('game_id')) in analysis.VOID_LOCKS:
         return None
-    if not str(row.get('lock_model_tag', '')).endswith(analysis.FAMILY_TAGS) or row.get('lock_book') != 'dk':
+    tag = five_hour(row, 'lock_model_tag')
+    if not str(tag if tag is not None else '').endswith(analysis.FAMILY_TAGS) \
+            or five_hour(row, 'lock_book') != 'dk':
         return None
-    p, home_ml, away_ml = (_number(row.get(k)) for k in ('lock_p_home', 'lock_home_ml', 'lock_away_ml'))
+    p, home_ml, away_ml = (_number(five_hour(row, k)) for k in ('lock_p_home', 'lock_home_ml',
+                                                               'lock_away_ml'))
     if not (np.isfinite(p) and 0 <= p <= 1 and np.isfinite(market.devig(home_ml, away_ml))):
         return None
     view = row.copy()
-    view['p_home'], view['model_tag'], view['pre_book'] = p, row['lock_model_tag'], 'dk'
+    view['p_home'], view['model_tag'], view['pre_book'] = p, tag, 'dk'
     view['pre_home_ml'], view['pre_away_ml'] = home_ml, away_ml
     return view
 
@@ -65,7 +81,7 @@ def entry(row, calib, now, code_revision):
     """The game's log row at `now`, or None (no valid lock, not before tip,
     already final, or tipped before the registration)."""
     tip = pd.to_datetime(row.get('tip_utc'), utc=True, errors='coerce')
-    lock = pd.to_datetime(row.get('lock_snapshot_utc'), utc=True, errors='coerce')
+    lock = pd.to_datetime(five_hour(row, 'lock_snapshot_utc'), utc=True, errors='coerce')
     now = pd.Timestamp(now).tz_convert('UTC') if pd.Timestamp(now).tzinfo else None
     if (now is None or pd.isna(tip) or pd.isna(lock) or tip <= pd.Timestamp(REGISTERED)
             or not lock <= now < tip or pd.notna(_number(row.get('home_won')))):
@@ -82,7 +98,7 @@ def entry(row, calib, now, code_revision):
                 lock_snapshot_utc=lock.isoformat(), tip_utc=tip.isoformat(),
                 slate_date=str(row['slate_date']), season=str(int(row['season'])),
                 stage=calibration.stage(view), home=str(row['home']), away=str(row['away']),
-                lock_model_tag=str(row['lock_model_tag']), code_revision=code_revision,
+                lock_model_tag=str(five_hour(row, 'lock_model_tag')), code_revision=code_revision,
                 pick=str(row['home'] if home else row['away']), pick_side='home' if home else 'away',
                 lock_p_pick=repr(p_pick), lock_q_pick=repr(float(est['market_probability'])),
                 pick_ml=repr(float(view['pre_home_ml'] if home else view['pre_away_ml'])),
