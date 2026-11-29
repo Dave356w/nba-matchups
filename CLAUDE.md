@@ -850,6 +850,50 @@ information only, separate from DraftKings and native evidence.
     current routes on identical games), reviewed by the owner. No pass rule
     is set beyond that review.
 
+- **Tip lock (owner's decision, registered 2026-11-29T00:04:59Z).**
+  Committed on its own before any tip-lock code: the native ledger at
+  `c9f40d3` has 286 rows, the last lock at 2026-11-28T20:32:35Z, no row on
+  the 2026-11-29 slate or later and no `tlock_*` column. Evidence (owner
+  review, 2026-11-28): since the 20-minute pre-tip build (2026-11-14 slate
+  on, 103 games) every game had a saved snapshot within 2 h of tip and 97%
+  within 30 min (median 19 min); the NBA report has flagged 78% of eventual
+  absences at 5 h, 85–87% at 2 h and 99% at 30 min; 88% of the squared
+  no-vig move from the 5 h lock to the close is done by the last pregame
+  snapshot. On 204 graded 2026-27 games the latest snapshot and the 5 h lock
+  did not differ (model log loss +0.0009 ± 0.0042, 95%; ML ROI +1.4% vs
+  −0.2%, ± 5.1 at 1 SE). The owner chose the later lock for forecast
+  accuracy, knowing the model's disagreement with the market is worth
+  little by the close (weight +0.10 ± 0.44).
+  - **Tip lock.** For each native game, `tlock_*` (the twelve `lock_*`
+    fields) holds the **last** pregame snapshot taken within **2 hours** of
+    tip (snapshot time ≥ tip − 2 h) that meets the existing lock conditions
+    (a model P, both DraftKings moneylines, current game logs). Each such
+    snapshot rewrites it until tip; at tip it freezes, like every pregame
+    column, and is never rescored or graded.
+  - **Tolerance.** GitHub Actions drops and delays runs, so the window is
+    the whole last 2 h, and the lock watcher dispatches one more build 60
+    minutes before each tip beside the existing 20-minute one and its retry.
+    **Fallback:** a game with no tip lock uses its valid 5 h lock (`lock_*`,
+    unchanged and still recorded write-once); with neither it has no tracked
+    pick and counts as missed. Each tracked pick records its timing (tip,
+    5 h fallback, or 5 h before the switch); fallbacks are counted.
+  - **Records (owner: continue the same rows).** From the **2026-11-30
+    slate** (`analysis.TIP_LOCK_FROM`; if the code merges later, that PR
+    moves the date to the first slate after merging, before any of its games
+    locks) the ML rule, the public model-prediction record and its
+    moneyline return, H5·3, H2·F·5 and their internal supersets read the
+    tracked lock: tip lock, else the 5 h fallback. Their rules, thresholds,
+    prices, stages, family tags and voids are unchanged, and they continue
+    in their existing rows, which now mix two lock timings: pages say once,
+    dated, that picks from November 30, 2026 lock at the last snapshot
+    within 2 hours of tip (5-hour lock as fallback). CLV is the tracked lock
+    price against the close. An internal split by lock timing is kept.
+  - **Unchanged.** The 5 h lock columns and their write rule; the O/U test
+    (`lock_ou_*`, 5 h); the shadow and monitoring records registered on the
+    5 h lock (Realized WP v4 and its calibration cells, the cell ROI forward
+    log and the card's cell record, the model–market blend); model maths,
+    tags, first snapshots and grading.
+
 ## Sources of truth and engineering rules
 
 - **Public matchup context (owner request, 2026-11-01).** Today cards show
