@@ -2,11 +2,11 @@
 
 Version cell_roi_lock_v1; terms and the fixed season-end reading in `docs/cell_roi_forward_registration.md`. Monitoring only: never a rule or filter.
 
-Logged locks: 116; graded: 114; pending: 2.
+Logged locks: 116; graded: 116; pending: 0.
 
 ## Games 1+ (primary)
 
-Forward 1u on the model pick: -14.0% ± 7.1 pp (1 SE), -16.01u over 114.
+Forward 1u on the model pick: -12.7% ± 7.1 pp (1 SE), -14.75u over 116.
 
 | Model WP | Market WP | Forward | Trailing cell ROI at lock (mean) |
 | --- | --- | --- | --- |
@@ -14,17 +14,17 @@ Forward 1u on the model pick: -14.0% ± 7.1 pp (1 SE), -16.01u over 114.
 | 50–60% | 50–60% | -55.6% ± 19.8 pp (1 SE), -8.90u over 16 | +1.6% |
 | 50–60% | 60–70% | +1.2% ± 21.6 pp (1 SE), +0.15u over 12 | +1.6% |
 | 50–60% | 70–80% | -33.3% ± 38.5 pp (1 SE), -1.33u over 4 | +13.7% |
-| 60–70% | <50% | -100.0%, -2.00u over 2 | +18.5% |
+| 60–70% | <50% | -34.6% ± 65.4 pp (1 SE), -1.04u over 3 | +10.3% |
 | 60–70% | 50–60% | +16.8% ± 25.5 pp (1 SE), +1.68u over 10 | -2.4% |
 | 60–70% | 60–70% | -9.5% ± 17.6 pp (1 SE), -1.70u over 18 | -3.0% |
-| 60–70% | 70–80% | -13.9% ± 21.6 pp (1 SE), -1.25u over 9 | -7.2% |
+| 60–70% | 70–80% | -9.5% ± 19.8 pp (1 SE), -0.95u over 10 | -7.3% |
 | 70–80% | 60–70% | -31.4% ± 68.6 pp (1 SE), -0.63u over 2 | -11.3% |
 | 70–80% | 70–80% | -1.7% ± 14.3 pp (1 SE), -0.24u over 14 | -6.3% |
 | 70–80% | 80–100% | -13.4% ± 18.9 pp (1 SE), -1.07u over 8 | -6.1% |
 | 80–100% | 70–80% | -100.0%, -1.00u over 1 | +7.4% |
 | 80–100% | 80–100% | -14.9% ± 18.6 pp (1 SE), -1.19u over 8 | -1.2% |
 
-Return on trailing cell ROI (registered reading at season end): slope -0.440 ± 1.619 (95%), n = 114. Interim, descriptive.
+Return on trailing cell ROI (registered reading at season end): slope -0.558 ± 1.610 (95%), n = 116. Interim, descriptive.
 
 ## Opening games
 
