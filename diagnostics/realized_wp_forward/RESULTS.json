@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2119,
+  "captures": 2121,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 166,
+        "official_games": 167,
         "graded_games": 166,
-        "pending_games": 0,
+        "pending_games": 1,
         "estimators": {
           "model": {
             "brier": 0.22817531539036146,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 166,
+          "official_games": 167,
           "graded_games": 166,
-          "pending_games": 0,
+          "pending_games": 1,
           "estimators": {
             "model": {
               "brier": 0.22817531539036146,
@@ -6144,6 +6144,37 @@
         },
         "realized": {
           "p_home": 0.41054999692627314,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "3f4b41359ca84247bb10ffcc8571863708ad5cb20887310bc1bd76198cd7394d",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401937079",
+      "captured_utc": "2026-12-08T19:02:32.612535+00:00",
+      "tip_utc": "2026-12-09T00:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.41643,
+          "side": "home",
+          "price": 165.0,
+          "expected_net_return": 0.10353950000000012,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.3626152249557414,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.3520767496102628,
           "side": null,
           "price": null,
           "expected_net_return": null,
