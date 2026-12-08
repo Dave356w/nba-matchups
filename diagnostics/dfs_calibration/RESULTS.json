@@ -1,24 +1,58 @@
 {
   "version": "dfs_sim_v2",
-  "accepted": false,
-  "as_of": "2026-12-07",
+  "accepted": true,
+  "as_of": "2026-12-08",
   "source": "native timestamped pregame Sleeper + final ESPN box",
-  "bins": {},
-  "trained_through": "2026-12-04",
-  "validation_from": "2026-12-05",
-  "validated_through": "2026-12-06",
-  "train_rows": 6755,
-  "test_rows": 198,
-  "train_dates": 42,
+  "bins": {
+    "high:bench": 1.1746590870906637,
+    "high:starter": 1.1297281181966514,
+    "low:bench": 3.4491829027253282,
+    "mid:bench": 1.5847052002929534,
+    "mid:starter": 1.2056543572394038
+  },
+  "trained_through": "2026-12-05",
+  "validation_from": "2026-12-06",
+  "validated_through": "2026-12-07",
+  "train_rows": 6801,
+  "test_rows": 237,
+  "train_dates": 43,
   "test_dates": 2,
-  "reason": "insufficient native history: need 500 training rows / 5 dates and 200 holdout rows / 2 dates",
-  "projected_rows": 6953,
-  "matched_rows": 6953,
+  "play": {
+    "low:bench": {
+      "p": 0.5754237288135593,
+      "c": 3.8380334550904562
+    }
+  },
+  "factors": {
+    "team": 0.0,
+    "starter": 0.0,
+    "game_star": 0.03187265193325922,
+    "star_split": 0.0,
+    "center_pair": 0.0
+  },
+  "holdout": {
+    "n": 237,
+    "bias": -0.5723818485115828,
+    "rmse": 8.901026758829897,
+    "variance_loss": 5.2519431284578495,
+    "p90_coverage": 0.9071729957805907
+  },
+  "baseline": {
+    "n": 237,
+    "bias": -0.5723818485115828,
+    "rmse": 8.901026758829897,
+    "variance_loss": 5.431490354036048,
+    "p90_coverage": 0.8945147679324894
+  },
+  "coverage_date_se": 0.008165634674922595,
+  "reason": "passed chronological variance-loss and p90 coverage checks",
+  "projected_rows": 7038,
+  "matched_rows": 7038,
   "absent_zero_rows": 90,
-  "matched_games": 322,
+  "matched_games": 326,
   "projection": "mean of Sleeper and box-score line (dfs.mean_projection)",
-  "box_rows": 6074,
-  "model_updated": false,
-  "active_model_as_of": "2026-12-04",
-  "active_model_status": "native holdout checked \u00b7 early sample \u00b7 298 player-games / 2 dates"
+  "box_rows": 6159,
+  "model_updated": true,
+  "active_model_as_of": "2026-12-08",
+  "active_model_status": "native holdout checked \u00b7 early sample \u00b7 237 player-games / 2 dates"
 }
