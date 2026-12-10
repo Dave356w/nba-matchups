@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2235,
+  "captures": 2248,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 180,
+        "official_games": 181,
         "graded_games": 168,
-        "pending_games": 12,
+        "pending_games": 13,
         "estimators": {
           "model": {
             "brier": 0.22712081760297617,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 180,
+          "official_games": 181,
           "graded_games": 168,
-          "pending_games": 12,
+          "pending_games": 13,
           "estimators": {
             "model": {
               "brier": 0.22712081760297617,
@@ -6578,6 +6578,37 @@
         },
         "realized": {
           "p_home": 0.21905492684245642,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "344a3b1fa61fbb3bcefd18e5feb05db8aaa54d164f60263af8f24c6ec8ef1890",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401937117",
+      "captured_utc": "2026-12-10T22:32:44.734237+00:00",
+      "tip_utc": "2026-12-11T03:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.25341,
+          "side": "home",
+          "price": 319.0,
+          "expected_net_return": 0.061787899999999896,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.22934217398215215,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.23145993225639394,
           "side": null,
           "price": null,
           "expected_net_return": null,
