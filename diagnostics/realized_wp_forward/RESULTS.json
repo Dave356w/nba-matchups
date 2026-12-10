@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2196,
+  "captures": 2209,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 174,
+        "official_games": 176,
         "graded_games": 168,
-        "pending_games": 6,
+        "pending_games": 8,
         "estimators": {
           "model": {
             "brier": 0.22712081760297617,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 174,
+          "official_games": 176,
           "graded_games": 168,
-          "pending_games": 6,
+          "pending_games": 8,
           "estimators": {
             "model": {
               "brier": 0.22712081760297617,
@@ -6395,6 +6395,68 @@
           "side": "away",
           "price": 101.0,
           "expected_net_return": 0.03791966770650168,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "b16c9f8b5424193d87975e101febb968e49824cd1ce9624c51e39704bfe554f2",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401937112",
+      "captured_utc": "2026-12-10T20:02:56.488072+00:00",
+      "tip_utc": "2026-12-11T01:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.38567,
+          "side": "home",
+          "price": 219.0,
+          "expected_net_return": 0.23028730000000008,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.30113314680035774,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.2978089137212857,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "b5af4849607b04a448bc5a9fb3d29456bae5253f20ebc7a7bf66134d648ce2da",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401938765",
+      "captured_utc": "2026-12-10T20:02:56.613642+00:00",
+      "tip_utc": "2026-12-11T01:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.51182,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.5220323446605121,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.5289447702456685,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
           "net_units": null
         }
       }
