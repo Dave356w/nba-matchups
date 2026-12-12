@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2388,
+  "captures": 2396,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 186,
+        "official_games": 187,
         "graded_games": 182,
-        "pending_games": 4,
+        "pending_games": 5,
         "estimators": {
           "model": {
             "brier": 0.23306039484010987,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 186,
+          "official_games": 187,
           "graded_games": 182,
-          "pending_games": 4,
+          "pending_games": 5,
           "estimators": {
             "model": {
               "brier": 0.23306039484010987,
@@ -6764,6 +6764,37 @@
         },
         "realized": {
           "p_home": 0.5654332367593062,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "3af696399b84a581a73d80c89da08a8de6038c84900320f9a0c971cc1b3ed15b",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910094",
+      "captured_utc": "2026-12-12T20:32:48.734637+00:00",
+      "tip_utc": "2026-12-13T01:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.60153,
+          "side": "home",
+          "price": -135.0,
+          "expected_net_return": 0.04710777777777775,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.551441114716549,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.5533822879837917,
           "side": null,
           "price": null,
           "expected_net_return": null,
