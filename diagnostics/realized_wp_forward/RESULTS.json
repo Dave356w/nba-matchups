@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2404,
+  "captures": 2412,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 188,
+        "official_games": 189,
         "graded_games": 182,
-        "pending_games": 6,
+        "pending_games": 7,
         "estimators": {
           "model": {
             "brier": 0.23306039484010987,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 188,
+          "official_games": 189,
           "graded_games": 182,
-          "pending_games": 6,
+          "pending_games": 7,
           "estimators": {
             "model": {
               "brier": 0.23306039484010987,
@@ -6826,6 +6826,37 @@
         },
         "realized": {
           "p_home": 0.46447493731095457,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "7e74fa34e021ef56bfdeeed71f163f6357cf29273fbc844545c66603dac8c993",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910096",
+      "captured_utc": "2026-12-12T21:32:51.282047+00:00",
+      "tip_utc": "2026-12-13T02:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.39952,
+          "side": "home",
+          "price": 190.0,
+          "expected_net_return": 0.15860799999999986,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.33128587252039077,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.3336559543863902,
           "side": null,
           "price": null,
           "expected_net_return": null,
