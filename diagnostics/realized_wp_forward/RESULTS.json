@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2549,
+  "captures": 2555,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 194,
+        "official_games": 195,
         "graded_games": 190,
-        "pending_games": 4,
+        "pending_games": 5,
         "estimators": {
           "model": {
             "brier": 0.2329506081463158,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 194,
+          "official_games": 195,
           "graded_games": 190,
-          "pending_games": 4,
+          "pending_games": 5,
           "estimators": {
             "model": {
               "brier": 0.2329506081463158,
@@ -7015,6 +7015,37 @@
           "side": "home",
           "price": 343.0,
           "expected_net_return": 0.015014966626118786,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "a3d3f3c4f805f593e13dd75b636a56321bcda3169a198ea3a2d906a0de9fc3bc",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910102",
+      "captured_utc": "2026-12-13T19:00:48.887549+00:00",
+      "tip_utc": "2026-12-14T00:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.78674,
+          "side": "home",
+          "price": -279.0,
+          "expected_net_return": 0.06872566308243733,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.7071368961147343,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.6949510473858567,
+          "side": "away",
+          "price": 228.0,
+          "expected_net_return": 0.0005605645743900212,
           "net_units": null
         }
       }
