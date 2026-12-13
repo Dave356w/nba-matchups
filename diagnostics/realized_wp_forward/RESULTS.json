@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2526,
+  "captures": 2532,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 192,
+        "official_games": 193,
         "graded_games": 190,
-        "pending_games": 2,
+        "pending_games": 3,
         "estimators": {
           "model": {
             "brier": 0.2329506081463158,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 192,
+          "official_games": 193,
           "graded_games": 190,
-          "pending_games": 2,
+          "pending_games": 3,
           "estimators": {
             "model": {
               "brier": 0.2329506081463158,
@@ -6950,6 +6950,37 @@
         },
         "realized": {
           "p_home": 0.6427015125738491,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "a9370e74cfdab3e7277f6f8fe15f659967e4e0fdffa019d54a5aab9d526f85d5",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910100",
+      "captured_utc": "2026-12-13T17:02:36.997220+00:00",
+      "tip_utc": "2026-12-13T22:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.60263,
+          "side": "home",
+          "price": -121.0,
+          "expected_net_return": 0.10067132231404963,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.5263913593210895,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.5262615811239238,
           "side": null,
           "price": null,
           "expected_net_return": null,
