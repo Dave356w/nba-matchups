@@ -1,58 +1,58 @@
 {
   "version": "dfs_sim_v2",
   "accepted": true,
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "source": "native timestamped pregame Sleeper + final ESPN box",
   "bins": {
-    "high:bench": 1.189541892943372,
-    "high:starter": 1.1147105952612355,
-    "low:bench": 3.418047511130921,
-    "mid:bench": 1.5562643456398493,
-    "mid:starter": 1.2147238362606416
+    "high:bench": 1.195336990164775,
+    "high:starter": 1.1105619958202086,
+    "low:bench": 3.419253785345188,
+    "mid:bench": 1.5501458300718758,
+    "mid:starter": 1.2221118603746028
   },
-  "trained_through": "2026-12-12",
-  "validation_from": "2026-12-13",
-  "validated_through": "2026-12-14",
-  "train_rows": 7537,
-  "test_rows": 368,
-  "train_dates": 49,
+  "trained_through": "2026-12-13",
+  "validation_from": "2026-12-14",
+  "validated_through": "2026-12-15",
+  "train_rows": 7672,
+  "test_rows": 273,
+  "train_dates": 50,
   "test_dates": 2,
   "play": {
     "low:bench": {
-      "p": 0.5716498838109992,
-      "c": 3.8130311006706252
+      "p": 0.5696969696969697,
+      "c": 3.8396537622755638
     }
   },
   "factors": {
     "team": 0.0,
-    "starter": 0.001044156027332451,
-    "game_star": 0.01766011106797306,
+    "starter": 0.0013444893668818328,
+    "game_star": 0.01572702559725416,
     "star_split": 0.0,
     "center_pair": 0.0
   },
   "holdout": {
-    "n": 368,
-    "bias": -0.277927511256255,
-    "rmse": 9.070522188404283,
-    "variance_loss": 5.4081196008247625,
-    "p90_coverage": 0.9103260869565217
+    "n": 273,
+    "bias": -0.4437012840295116,
+    "rmse": 9.089376808198619,
+    "variance_loss": 5.423899679571306,
+    "p90_coverage": 0.9084249084249084
   },
   "baseline": {
-    "n": 368,
-    "bias": -0.277927511256255,
-    "rmse": 9.070522188404283,
-    "variance_loss": 5.687485987474071,
-    "p90_coverage": 0.8885869565217391
+    "n": 273,
+    "bias": -0.4437012840295116,
+    "rmse": 9.089376808198619,
+    "variance_loss": 5.6065993390393425,
+    "p90_coverage": 0.8864468864468864
   },
-  "coverage_date_se": 0.01816881258941344,
+  "coverage_date_se": 0.039002145922746756,
   "reason": "passed chronological variance-loss and p90 coverage checks",
-  "projected_rows": 7905,
-  "matched_rows": 7905,
+  "projected_rows": 7945,
+  "matched_rows": 7945,
   "absent_zero_rows": 97,
-  "matched_games": 367,
+  "matched_games": 369,
   "projection": "mean of Sleeper and box-score line (dfs.mean_projection)",
-  "box_rows": 7019,
+  "box_rows": 7058,
   "model_updated": true,
-  "active_model_as_of": "2026-12-15",
-  "active_model_status": "native holdout checked \u00b7 early sample \u00b7 368 player-games / 2 dates"
+  "active_model_as_of": "2026-12-16",
+  "active_model_status": "native holdout checked \u00b7 early sample \u00b7 273 player-games / 2 dates"
 }
