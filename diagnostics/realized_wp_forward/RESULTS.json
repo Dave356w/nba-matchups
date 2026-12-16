@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 2890,
+  "captures": 2902,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 221,
+        "official_games": 222,
         "graded_games": 209,
-        "pending_games": 12,
+        "pending_games": 13,
         "estimators": {
           "model": {
             "brier": 0.22967213033732056,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 221,
+          "official_games": 222,
           "graded_games": 209,
-          "pending_games": 12,
+          "pending_games": 13,
           "estimators": {
             "model": {
               "brier": 0.22967213033732056,
@@ -7849,6 +7849,37 @@
         },
         "realized": {
           "p_home": 0.8833492543919742,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "c7fc831a7ffb10b88d9d83fda5da1a1a5d449adb3b94f4f302c5bf33d1e13491",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910129",
+      "captured_utc": "2026-12-16T21:32:47.996906+00:00",
+      "tip_utc": "2026-12-17T02:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.6133,
+          "side": "home",
+          "price": -154.0,
+          "expected_net_return": 0.01154675324675325,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.5823742190069057,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.5923158684110146,
           "side": null,
           "price": null,
           "expected_net_return": null,
