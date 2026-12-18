@@ -1,55 +1,55 @@
 {
   "version": "dfs_sim_v2",
   "accepted": true,
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-18",
   "source": "native timestamped pregame Sleeper + final ESPN box",
   "bins": {
-    "high:bench": 1.1925068265123346,
-    "high:starter": 1.1100984677302106,
-    "low:bench": 3.398579284141241,
-    "mid:bench": 1.543505886885832,
-    "mid:starter": 1.2091470895523462
+    "high:bench": 1.1884438928895924,
+    "high:starter": 1.1072127671668386,
+    "low:bench": 3.392401400487354,
+    "mid:bench": 1.5429926380663208,
+    "mid:starter": 1.2048851546447286
   },
-  "trained_through": "2026-12-14",
-  "validation_from": "2026-12-15",
-  "validated_through": "2026-12-16",
-  "train_rows": 7905,
-  "test_rows": 320,
-  "train_dates": 51,
+  "trained_through": "2026-12-15",
+  "validation_from": "2026-12-16",
+  "validated_through": "2026-12-17",
+  "train_rows": 7945,
+  "test_rows": 346,
+  "train_dates": 52,
   "test_dates": 2,
   "play": {
     "low:bench": {
-      "p": 0.568685376661743,
-      "c": 3.803046730267309
+      "p": 0.5684830633284241,
+      "c": 3.80418619233671
     }
   },
   "factors": {
     "team": 0.0,
     "starter": 0.0,
-    "game_star": 0.009698990143720936,
+    "game_star": 0.010406370872704629,
     "star_split": 0.0,
     "center_pair": 0.0
   },
   "holdout": {
-    "n": 320,
-    "bias": -0.9603387085677149,
-    "rmse": 9.633725882792453,
-    "variance_loss": 5.508869533856276,
-    "p90_coverage": 0.896875
+    "n": 346,
+    "bias": -0.7045430018174063,
+    "rmse": 9.671770807501803,
+    "variance_loss": 5.496800832832745,
+    "p90_coverage": 0.8959537572254336
   },
   "baseline": {
-    "n": 320,
-    "bias": -0.9603387085677149,
-    "rmse": 9.633725882792453,
-    "variance_loss": 5.909334396594337,
-    "p90_coverage": 0.84375
+    "n": 346,
+    "bias": -0.7045430018174063,
+    "rmse": 9.671770807501803,
+    "variance_loss": 5.922806280032408,
+    "p90_coverage": 0.8526011560693642
   },
-  "coverage_date_se": 0.044642857142857144,
+  "coverage_date_se": 0.026839826839826886,
   "reason": "passed chronological variance-loss and p90 coverage checks",
-  "projected_rows": 8225,
-  "matched_rows": 8225,
+  "projected_rows": 8291,
+  "matched_rows": 8291,
   "absent_zero_rows": 98,
-  "matched_games": 382,
+  "matched_games": 385,
   "projection": "mean of Sleeper and box-score line (dfs.mean_projection)",
-  "box_rows": 7337
+  "box_rows": 7403
 }
