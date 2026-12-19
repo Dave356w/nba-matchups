@@ -144,17 +144,17 @@ Same-game market favorite: {"bets":4,"net_units":1.4837925886344416,"roi":0.3709
 
 ## realized_wp_shrunk200_drift_v4
 
-Official games: 237; graded: 225; pending: 12.
+Official games: 237; graded: 237; pending: 0.
 
 ### pooled
 
 | Estimator | Brier | Log loss | Winner accuracy | Bets | Net units | ROI |
 | --- | --- | --- | --- | --- | --- | --- |
-| model | 0.2294 | 0.6511 | 0.6178 | 180 | 14.5426 | 0.0808 |
-| market | 0.2298 | 0.6513 | 0.6178 | 0 | 0.0000 | — |
-| realized | 0.2330 | 0.6598 | 0.6178 | 96 | -10.0324 | -0.1045 |
+| model | 0.2312 | 0.6550 | 0.6118 | 190 | 17.5026 | 0.0921 |
+| market | 0.2324 | 0.6570 | 0.6118 | 0 | 0.0000 | — |
+| realized | 0.2354 | 0.6649 | 0.6076 | 98 | -9.8524 | -0.1005 |
 
-Same-game market favorite: {"bets":225,"net_units":-23.7282723389075,"roi":-0.10545898817292224}
+Same-game market favorite: {"bets":237,"net_units":-26.962528378777407,"roi":-0.11376594252648695}
 
 ### opener
 
@@ -180,9 +180,9 @@ Same-game market favorite: {"bets":0,"net_units":0,"roi":null}
 
 | Estimator | Brier | Log loss | Winner accuracy | Bets | Net units | ROI |
 | --- | --- | --- | --- | --- | --- | --- |
-| model | 0.2294 | 0.6511 | 0.6178 | 180 | 14.5426 | 0.0808 |
-| market | 0.2298 | 0.6513 | 0.6178 | 0 | 0.0000 | — |
-| realized | 0.2330 | 0.6598 | 0.6178 | 96 | -10.0324 | -0.1045 |
+| model | 0.2312 | 0.6550 | 0.6118 | 190 | 17.5026 | 0.0921 |
+| market | 0.2324 | 0.6570 | 0.6118 | 0 | 0.0000 | — |
+| realized | 0.2354 | 0.6649 | 0.6076 | 98 | -9.8524 | -0.1005 |
 
-Same-game market favorite: {"bets":225,"net_units":-23.7282723389075,"roi":-0.10545898817292224}
+Same-game market favorite: {"bets":237,"net_units":-26.962528378777407,"roi":-0.11376594252648695}
 
