@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 3322,
+  "captures": 3332,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -455,38 +455,38 @@
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
         "official_games": 251,
-        "graded_games": 250,
-        "pending_games": 1,
+        "graded_games": 251,
+        "pending_games": 0,
         "estimators": {
           "model": {
-            "brier": 0.2289360492072,
-            "log_loss": 0.6500357703241226,
-            "winner_accuracy": 0.62,
+            "brier": 0.2285491030494024,
+            "log_loss": 0.6492431171330665,
+            "winner_accuracy": 0.6215139442231076,
             "bets": 200,
             "net_units": 18.446564716845586,
             "roi": 0.09223282358422794
           },
           "market": {
-            "brier": 0.23068739791276355,
-            "log_loss": 0.6532970040007929,
-            "winner_accuracy": 0.62,
+            "brier": 0.2303334061793104,
+            "log_loss": 0.652577030931679,
+            "winner_accuracy": 0.6215139442231076,
             "bets": 0,
             "net_units": 0.0,
             "roi": null
           },
           "realized": {
-            "brier": 0.23355373563971,
-            "log_loss": 0.6608143579782709,
-            "winner_accuracy": 0.616,
+            "brier": 0.23318775720569734,
+            "log_loss": 0.6600632275723735,
+            "winner_accuracy": 0.6175298804780877,
             "bets": 100,
             "net_units": -11.852443115063519,
             "roi": -0.11852443115063518
           }
         },
         "market_favorite": {
-          "bets": 250,
-          "net_units": -25.272164307159557,
-          "roi": -0.10108865722863823
+          "bets": 251,
+          "net_units": -24.731623766619016,
+          "roi": -0.09853236560405983
         }
       },
       "stages": {
@@ -564,38 +564,38 @@
         },
         "established": {
           "official_games": 251,
-          "graded_games": 250,
-          "pending_games": 1,
+          "graded_games": 251,
+          "pending_games": 0,
           "estimators": {
             "model": {
-              "brier": 0.2289360492072,
-              "log_loss": 0.6500357703241226,
-              "winner_accuracy": 0.62,
+              "brier": 0.2285491030494024,
+              "log_loss": 0.6492431171330665,
+              "winner_accuracy": 0.6215139442231076,
               "bets": 200,
               "net_units": 18.446564716845586,
               "roi": 0.09223282358422794
             },
             "market": {
-              "brier": 0.23068739791276355,
-              "log_loss": 0.6532970040007929,
-              "winner_accuracy": 0.62,
+              "brier": 0.2303334061793104,
+              "log_loss": 0.652577030931679,
+              "winner_accuracy": 0.6215139442231076,
               "bets": 0,
               "net_units": 0.0,
               "roi": null
             },
             "realized": {
-              "brier": 0.23355373563971,
-              "log_loss": 0.6608143579782709,
-              "winner_accuracy": 0.616,
+              "brier": 0.23318775720569734,
+              "log_loss": 0.6600632275723735,
+              "winner_accuracy": 0.6175298804780877,
               "bets": 100,
               "net_units": -11.852443115063519,
               "roi": -0.11852443115063518
             }
           },
           "market_favorite": {
-            "bets": 250,
-            "net_units": -25.272164307159557,
-            "roi": -0.10108865722863823
+            "bets": 251,
+            "net_units": -24.731623766619016,
+            "roi": -0.09853236560405983
           }
         }
       }
@@ -8761,7 +8761,7 @@
       "game_id": "401910158",
       "captured_utc": "2026-12-20T22:00:46.571421+00:00",
       "tip_utc": "2026-12-21T03:00:00+00:00",
-      "home_won": null,
+      "home_won": 0.0,
       "estimators": {
         "model": {
           "p_home": 0.36306,
