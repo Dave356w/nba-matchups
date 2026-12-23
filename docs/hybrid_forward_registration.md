@@ -1,12 +1,10 @@
 # Hybrid shadow forward record (H7 and H1)
 
-**Status: PROPOSED, not registered.** It takes effect only when the owner
-approves it. The approval commit replaces this line with the UTC time and the
-ledger state at that moment, and comes before any capture code.
+Registered 2026-12-23T00:45:55Z on the owner's approval (as written, including the
+two-season pooling and the Sleeper exception), committed before any capture
+code. The native ledger at `cc99453` has 438 rows, the last five-hour lock at
+2026-12-22T22:32:42Z, and no hybrid value anywhere.
 Algorithm version: `hybrid_h7_h1_v1`.
-
-At drafting (2026-12-23) the native ledger at `cc99453` had 438 rows, the
-last five-hour lock at 2026-12-22T22:32:42Z, and no hybrid value anywhere.
 
 ## Question
 

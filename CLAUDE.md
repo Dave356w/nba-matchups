@@ -5,6 +5,20 @@ state uncertainty, and turn findings into concrete tests.
 
 ## Live model and forward tests
 
+### Hybrid shadow record (H7 and H1) — owner approval, December 23, 2026
+
+The owner registered two fixed hybrids of Composite's inputs and Sleeper's
+projections as internal shadow research, registered 2026-12-23T00:45:55Z: fixed
+terms in `docs/hybrid_forward_registration.md`, committed before any capture
+code. Captured once at the five-hour lock (never the tip lock), no refit, no
+backfill; games 10+ decide, games 1–9 separate. One decision reading after the
+2027-28 season pools 2026-27 and 2027-28 for this record only. This is the one
+exception, beside the DFS page, to Sleeper staying out of models and records:
+its projections still feed no production forecast, tracked test, public record
+or page. Research evidence: `diagnostics/hybrid_model/RESULTS.txt` (the
+2026-27 confirmation failed its fixed rule). No model, lock, rule, grade,
+record or page change.
+
 ### Model pick vs always the favorite — owner request, November 20, 2026
 
 Each ML stats panel replaces the one-line same-game favorite ROI with a
