@@ -5,6 +5,20 @@ state uncertainty, and turn findings into concrete tests.
 
 ## Live model and forward tests
 
+### Hybrid test tab — owner request, December 23, 2026
+
+The owner asked for a public tab for the hybrid shadow record, registered
+2026-12-23T01:03:20Z, before any capture. A sixth public page, `hybrid.html`
+("Hybrid test"), shows that record only: progress, a scoreboard and paired
+differences with intervals, and each captured game's lock probabilities and
+result, labeled experimental with nothing decided until after 2027-28. No ROI,
+no Sleeper player projection, and no hybrid number on any other public page.
+This amends the public-page limits here and in the public UI approval for this
+page only. Terms: the public tab amendment in
+`docs/hybrid_forward_registration.md`. Presentation only: the record's
+estimates, capture and decision reading, and every model, lock, rule, grade and
+other record are unchanged.
+
 ### Hybrid shadow record (H7 and H1) — owner approval, December 23, 2026
 
 The owner registered two fixed hybrids of Composite's inputs and Sleeper's

@@ -170,3 +170,31 @@ CLAUDE.md now keeps Sleeper out of the model, the tests and the records, apart
 from the DFS page. Approval adds one exception: this internal shadow record
 may read Sleeper's projections. They still feed no production forecast,
 tracked test, public record or page.
+
+## Public tab amendment (owner's decision, registered 2026-12-23T01:03:20Z)
+
+Committed on its own before any page code and before any capture: no
+`data/hybrid_forward_*` file exists. It replaces "never displayed" and "no
+public page change" above for one page only. Everything else is unchanged:
+estimates, inputs, capture, population, scoring, the one decision reading.
+
+- A sixth public page, `hybrid.html` ("Hybrid test"), shows this record and
+  nothing else. No other public page shows a hybrid number.
+- **Label.** The page opens by saying the test is experimental and that nothing
+  is decided until after the 2027-28 season. It says the hybrids are not the
+  site's forecast or a betting pick, and that they did not beat the closing
+  price in the research.
+- **Progress.** Games captured, graded, waiting and missed, with the reasons.
+- **Scoreboard.** H7, H1, Composite (C0), Sleeper (S1) and the no-vig lock
+  price on the same graded games: winners and log loss. Seasons and stages stay
+  separate; games 1-9 never join games 10+. The registered decision pool shows
+  only once both seasons have games.
+- **Comparisons.** H7 and H1 minus C0 at 97.5%, and minus the lock price at
+  95%, each with its interval. An interval is shown from 10 slates on; before
+  that the page says there are too few. This limit is for the page only.
+- **Game list.** Each captured game's five win probabilities at the lock and
+  its result. Voided locks are left out.
+- No ROI, units or betting record, and no Sleeper player projection.
+- The page reads the saved record and writes nothing. If it cannot be read, the
+  page says so and the build carries on.
+- Seeing results early changes no term. A change still needs a new version.
