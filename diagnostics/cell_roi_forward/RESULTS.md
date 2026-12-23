@@ -2,7 +2,7 @@
 
 Version cell_roi_lock_v1; terms and the fixed season-end reading in `docs/cell_roi_forward_registration.md`. Monitoring only: never a rule or filter.
 
-Logged locks: 233; graded: 225; pending: 8.
+Logged locks: 236; graded: 225; pending: 11.
 
 ## Games 1+ (primary)
 
