@@ -417,6 +417,15 @@ def cell_forward_errors():
         return [f"cell ROI forward log validation crashed: {exc!r}"]
 
 
+def hybrid_forward_errors():
+    """Problems in the hybrid shadow record (research only)."""
+    try:
+        import hybrid_forward
+        return list(hybrid_forward.validate())
+    except Exception as exc:
+        return [f"hybrid shadow record validation crashed: {exc!r}"]
+
+
 # Cross-checks (input fixes inp2 amendment, CLAUDE.md 2026-11-28): invariants
 # the 2026-11-28 sanity check found clean, kept so a regression is caught.
 Q_TOL = 5e-4               # saved q are rounded to 5 decimals; real errors are larger
@@ -529,7 +538,7 @@ def main(argv=None):
     # but never holds back the ledger commit (pregame snapshots cannot be
     # re-derived after tip). Without the flag (PRs, manual runs) it fails.
     shadow_warn = "--shadow-warn" in (sys.argv[1:] if argv is None else argv)
-    shadow = shadow_errors() + cell_forward_errors()
+    shadow = shadow_errors() + cell_forward_errors() + hybrid_forward_errors()
     if shadow_warn:
         for e in shadow:
             print(f"::warning::SHADOW {e}")

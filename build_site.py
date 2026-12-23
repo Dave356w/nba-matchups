@@ -43,6 +43,7 @@ import pandas as pd
 
 import analysis
 import dfs
+import hybrid_forward
 import ledger
 import market
 import nba_composite as nc
@@ -635,6 +636,9 @@ def score_slate(today, weights, model, now=None, finals=None):
         # report edition this build read, whether or not it covered the game
         r["report_utc"] = report_utc(getattr(live, "report_time", None))
         r["route"] = route(r, model)
+        # Hybrid shadow record (docs/hybrid_forward_registration.md): its fixed
+        # inputs travel beside the row; no ledger column or forecast reads them.
+        r["hybrid"] = hybrid_forward.slate_inputs(r, g, live, logs, prior, opening)
         add_pregame_price(r)
         ou_terms = None
         if live is not None and ou_model is not None and ou_model.get("report"):
@@ -3557,12 +3561,14 @@ def snapshot_sleeper(rows, today):
     projected minutes and line and his injury status, the game's first
     snapshot kept and its latest replaced until tip, frozen after. Research
     data: the model and the pages do not read it, and a Sleeper failure
-    never stops the build.
+    never stops the build. Returns the fetched projections (None on failure)
+    for the hybrid shadow record's capture.
     """
     if not rows:
-        return
+        return None
     try:
         proj = sleeper.live_projections(today)
+        proj.attrs["fetched_utc"] = ledger.utc_now().isoformat()
     except Exception as e:  # noqa: BLE001 - research data, never blocks the build
         log(f"sleeper projections unavailable ({e!r})")
         proj = None
@@ -3572,6 +3578,7 @@ def snapshot_sleeper(rows, today):
     df, acc, rej = ledger.upsert_sleeper(ledger.load_sleeper(), snaps)
     ledger.save_sleeper(df)
     log(f"sleeper snapshots: {len(acc)} written, {len(rej)} skipped {rej}")
+    return proj
 
 
 def write_research(native, recon, today, model_ok, pre=None, out_dir=None):
@@ -3675,6 +3682,7 @@ def main(argv=None):
         ACTIVE_TAGS = active_tags(model, load_avail())
 
     if not a.render_only:
+        rows, proj = [], None
         native, n = grade(native, today)
         log(f"graded {n} game(s)")
         if model_ok:
@@ -3686,10 +3694,12 @@ def main(argv=None):
             native, acc, rej = ledger.upsert_pregame(native, rows)
             log(f"pregame rows: {len(acc)} written, {len(rej)} rejected {rej}")
             snapshot_injuries([r for r in rows if str(r["game_id"]) in acc])
-            snapshot_sleeper([r for r in rows if str(r["game_id"]) in acc], today)
+            proj = snapshot_sleeper([r for r in rows if str(r["game_id"]) in acc], today)
         else:
             log("no fitted model in model/ -- skipping slate scoring")
         ledger.save(native, ledger.NATIVE_PATH)
+        if a.capture_realized:      # production builds only; never raises
+            hybrid_forward.update(native, rows, proj, log)
         # ou2 amendment (2026-11-03): rescore each earlier ou1 O/U lock once,
         # from lock-time information, to data/nba_ou_rescore.csv; never raises
         ou_rescore.update(native, log)

@@ -376,6 +376,16 @@ def blend_block(native):
         return [f"== BLEND SHADOW: unavailable ({type(exc).__name__}: {exc})"]
 
 
+def hybrid_block(native):
+    """The H7 and H1 shadow record (docs/hybrid_forward_registration.md):
+    internal, never pooled with the records. A failure leaves one line."""
+    try:
+        import hybrid_forward
+        return hybrid_forward.summary_lines(native)
+    except Exception as exc:          # shadow research never stops the report
+        return [f"== HYBRID SHADOW: unavailable ({type(exc).__name__}: {exc})"]
+
+
 def report_text(native, recon, pre=None, tags=()):
     snap, slate = as_of(native)
     lines = [f"NBA ledger report -- latest pregame snapshot {snap}; latest graded "
@@ -404,7 +414,8 @@ def report_text(native, recon, pre=None, tags=()):
     tracked = analysis.tracked_locks(native)
     nv, rv = analysis.market_view(tracked), analysis.market_view(recon)
     for block in (native_block(nv), hypotheses_block(tracked, recon),
-                  tip_lock_block(native), blend_block(native), reconstructed_block(rv)):
+                  tip_lock_block(native), blend_block(native), hybrid_block(native),
+                  reconstructed_block(rv)):
         lines += block + [""]
     return "\n".join(lines)
 

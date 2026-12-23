@@ -92,6 +92,8 @@ No price enters any estimate.
   lock moneylines and a capture. Voided locks and neutral-site games are out.
 - Starts with the first slate after the capture code merges. That PR writes
   the date here before any game of that slate locks.
+  **Start slate: 2026-12-23** (its first lock window opens at 19:00Z that day).
+  If the code merges after that, this date moves to the next slate first.
 - **Games 10+** (both teams) decide the reading. Games 1-9 are captured and
   reported separately. Openers are out.
 - 2026-27 and 2027-28 are shown separately; the decision reading pools their
@@ -150,6 +152,10 @@ the hybrids fail. One season alone would be weaker still.
   `data/hybrid_forward_players_<season>.csv`; report in
   `diagnostics/hybrid_forward/RESULTS.md` and one block in
   `data/ledger_report.txt`.
+- Added with the code: games not captured, and why, in
+  `data/hybrid_forward_missed_<season>.csv`; the frozen rating weights and play
+  rates as `model/hybrid_weights.json` and `model/hybrid_q_rates.json`, copies
+  checked against the hashes above, so a production refit cannot change them.
 - A failure never stops a build, a lock or publication. No new workflow.
 - Tests: constants match this file; rows are write-once and before tip; the
   tip lock cannot replace a capture; no input reads the slate or later; no

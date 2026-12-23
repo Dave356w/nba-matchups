@@ -1,0 +1,12 @@
+Capture code against the research code, completed games only (not forward evidence).
+research/hybrid_replay_check.py; Composite inputs replayed for the 2026-12-20 slate.
+talent_diff differs by up to 0.008 because the research refetched the rookie curve; the build
+reads the production model file's, which is the registered input.
+
+replayed 10 games; replayed lock P against the frozen one, largest gap 0.00083
+Composite inputs, 10 games, largest gap: {'delta': 0.0, 'b2b_net': 0.0, 'av_min': 0.0, 'av_bpm': 0.0, 'd_phase': 0.0, 'luck_def': 0.0, 'talent_diff': 0.008259, 'ft_diff': 0.0}
+Sleeper terms, 421 games on 58 slates, largest gap: s_adj 1.51e-14, s_tal 3.55e-15
+h7 probability against the research fit, 415 games, largest gap 3.60e-07
+h1 probability against the research fit, 415 games, largest gap 2.18e-07
+c0 probability against the research fit, 415 games, largest gap 4.33e-07
+s1 probability against the research fit, 415 games, largest gap 4.23e-08
