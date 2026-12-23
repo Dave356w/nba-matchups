@@ -1,0 +1,44 @@
+Hybrid model: Composite inputs + Sleeper projections (research only)
+Terms: docs/hybrid_model_research.md (committed first). Full tables: SELECT.txt,
+CONFIRM.txt. Intervals 95%, clustered by date.
+
+SELECTION, walk-forward 2023-24 .. 2025-26, games 1+, n = 3609 (log loss)
+  Composite C0 0.5900   Sleeper raw S0 0.5860   Sleeper corrected S1 0.5888
+  H7 0.5827: minus C0 -0.0072 [-0.0103, -0.0041], minus S1 -0.0060 [-0.0106, -0.0015]
+  Better than both parents in each season. Pick by the fixed rule: H7.
+  Against the close (n = 2412): H7 +0.0039 [-0.0002, +0.0080], C0 +0.0109, S1 +0.0083.
+
+CONFIRMATION, 2026-27, n = 418, live pregame snapshots: FAIL (fixed rule)
+  H7 0.6070: minus C0 -0.0122 [-0.0280, +0.0036], minus S1 -0.0051 [-0.0145, +0.0043],
+  minus close +0.0025 [-0.0111, +0.0160].
+  Same direction and similar size as the selection seasons, but neither
+  interval excludes zero. At this sample size the test had little power.
+  ROI at the last pregame price: H7 -0.3% +/- 6.7.
+
+CHECKS
+  Archive timing: archive minus live snapshot, H7 -0.0003 [-0.0036, +0.0030];
+  no sign on 2026-27 that the archive carries later news than a ~20-minute
+  snapshot. Earlier seasons cannot be checked.
+  Five-hour inputs (n = 260): H7 minus C0 -0.0106 [-0.0314, +0.0103], minus S1
+  -0.0032 [-0.0156, +0.0093], minus the lock price -0.0120 [-0.0359, +0.0120] (n = 257);
+  ROI at the lock -2.6% +/- 8.8.
+
+WHAT EACH PARENT ADDS
+  Sleeper's margin does most of the work; Composite's team rating (delta) falls
+  to about zero beside it. Dropping talent and the injury report (H4) loses
+  most of the gain. Sleeper's minutes on last-season values alone (H5) add
+  nothing. A 50/50 margin average (H1) gets about two thirds of the gain.
+
+CAVEATS
+  2026-27 had been inspected before (disclosed in the terms). s_adj is an
+  approximation of the published Sleeper correction, without its v1.34 roster
+  weighting. Composite's rating weights were fitted on all seasons, which
+  slightly favours C0 and any arm with delta. One bug was fixed between two
+  selection runs, before any 2026-27 game was scored: the home-term ridge was
+  50 instead of 200. The pick was H7 both times.
+
+H7 fitted on 2022-23 .. 2025-26 (n = 4802), home - away:
+  margin = 0.8501 - 0.0218 delta + 1.3997 b2b_net + 0.8339 av_min + 0.0118 av_bpm
+         + 0.0836 d_phase + 0.1059 luck_def + 0.0262 talent_diff + 0.0560 ft_diff
+         + 0.7574 s_adj + 0.2810 s_tal
+  P(home) = Phi(margin / 13.464)
