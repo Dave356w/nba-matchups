@@ -15,6 +15,7 @@ import pandas as pd
 import analysis
 import cell_forward
 import dfs
+import hybrid_page
 import ledger
 import live_wp
 import market
@@ -23,7 +24,7 @@ from matchup_context import MatchupContext
 
 PAGES = (("index.html", "Today"), ("results.html", "Results"),
          ("performance.html", "ML stats"), ("how-it-works.html", "How it works"),
-         ("dfs.html", "DFS"))
+         ("dfs.html", "DFS"), ("hybrid.html", "Hybrid test"))
 RULES = (("H5·3", "Spread", "spread"), ("H2·F·5", "Value favorite", "favorite"),
          ("OU", "Total (over/under)", "total"))
 PREDICTION_STAGES = (("established", "Established · games 10+"),
@@ -153,7 +154,8 @@ details.public-note summary{cursor:pointer;color:rgb(var(--accent-tx));font-weig
 .tool-card summary{padding:16px}.public-table thead{display:none}.public-table,.public-table tbody{display:block;background:none}
 .public-table tr{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;margin-bottom:12px}
 .public-table td{display:block;padding:0;border:0;min-width:0}.public-table td:before{content:attr(data-label);display:block;font-size:10px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.public-table td:first-child{grid-column:1/-1;font-size:16px;font-weight:700}.public-empty{padding:22px}.guide section{padding:18px}.nav a{min-height:42px;display:grid;place-items:center}}
+.public-table td:first-child{grid-column:1/-1;font-size:16px;font-weight:700}.public-empty{padding:22px}.guide section{padding:18px}.nav a{min-height:42px;display:grid;place-items:center;padding:9px 2px;font-size:12px;line-height:1.15}}
+@media(max-width:360px){.nav{gap:0}.nav a{font-size:11px}}
 """
 
 # Today's filter bar and card order (owner request, 2026-11-07): live games
@@ -1101,4 +1103,6 @@ class PublicSite:
         return {"index.html":self.today_page(),"results.html":self.results_page(),
                 "performance.html":self.performance_page(),"how-it-works.html":self.guide_page(),
                 # a separate tool (CLAUDE.md, DFS lineup page): no record or forecast
-                "dfs.html":dfs.page(self.ui, self.today, self.built, native=self.native, css=CSS)}
+                "dfs.html":dfs.page(self.ui, self.today, self.built, native=self.native, css=CSS),
+                # the hybrid shadow record alone (CLAUDE.md, Hybrid test tab)
+                "hybrid.html":hybrid_page.page(self.ui, self.built, self.native, css=CSS)}

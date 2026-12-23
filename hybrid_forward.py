@@ -2,8 +2,8 @@
 
 In the build that takes a game's five-hour lock, save once, before tip, the ten
 fixed inputs and the four fixed estimates (Composite C0, Sleeper S1, H7, H1).
-Internal research only: nothing here enters a forecast, lock, rule, grade,
-public record or page. A game that cannot be captured is logged with its reason
+Research only: nothing here enters a forecast, lock, rule, grade or other
+record. hybrid_page.py shows it on its own public page. A game that cannot be captured is logged with its reason
 and never backfilled.
 """
 from __future__ import annotations
@@ -424,7 +424,7 @@ def summary_lines(native, data_dir='data'):
     """Short block for data/ledger_report.txt."""
     rows, missed = read_all('rows', data_dir), read_all('missed', data_dir)
     d = graded(rows, native)
-    lines = [f'== HYBRID SHADOW ({VERSION}; registered {REGISTERED}): internal research, never a rule, display or record',
+    lines = [f'== HYBRID SHADOW ({VERSION}; registered {REGISTERED}): research shown only on its own page, never a rule or record',
              f'  Captured {len(rows)}, graded {len(d)}, missed {sum(~missed.reason.isin(OUT_OF_POPULATION))}. '
              'One decision reading, after 2027-28; anything earlier decides nothing.']
     for label, part in groups(d):
@@ -444,7 +444,7 @@ def report(native, data_dir='data', out_dir=OUT_DIR):
                & native['lock_snapshot_utc'].notna()]
     silent = set(n['game_id'].astype(str)) - set(rows.game_id) - set(missed.game_id)
     lines = ['# Hybrid shadow record: H7 and H1', '',
-             f'Version {VERSION}; fixed terms in `docs/hybrid_forward_registration.md`. Internal research only. '
+             f'Version {VERSION}; fixed terms in `docs/hybrid_forward_registration.md`. Research only. '
              'The one decision reading comes after the 2027-28 regular season; everything before it is '
              'interim and decides nothing.', '',
              f'Captured {len(rows)}; graded {len(d)}; pending {len(rows) - len(d)}.', '',
