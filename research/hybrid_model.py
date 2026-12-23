@@ -3,7 +3,7 @@
 
   python sleeper.py history --seasons 2023 2024 2025 2026
   python research/hybrid_features.py logs; ... 30; ... 300
-  python research/hybrid_model.py select | confirm
+  python research/hybrid_model.py select | confirm <NBA-Sleeper-Model checkout>
 
 Terms fixed before the first run: docs/hybrid_model_research.md. `select`
 reads 2022-23 .. 2025-26 only; `confirm` scores 2026-27.
