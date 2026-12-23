@@ -1,4 +1,4 @@
-NBA ledger report -- latest pregame snapshot 2026-12-23T01:01:46Z; latest graded slate 2026-12-21 (native rows)
+NBA ledger report -- latest pregame snapshot 2026-12-23T01:13:19Z; latest graded slate 2026-12-21 (native rows)
 Model tags: fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_avail_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_neutral_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_neutral_avail_v11
 Sources: data/nba_ledger.csv (native, pregame-locked); data/nba_reconstructed.csv (reconstructed, hindsight).
 Headline: flat 1u on the LEAN (model's side), at the price named. Value-side bets are graded only as the pre-registered hypotheses (the blanket value bet was retired 2026-10-06).
@@ -301,7 +301,7 @@ Nothing priced by ESPN BET (no longer offered) is shown, as on the pages: all of
     paper, flat 1u at lock   n=141   54-87       +12.86u  ROI   +9.1% +/- 13.0  (null -4.0%, z +1.0)  win 38.3% vs q 33.1%  | fav -6.8%
   Primary (games 10+ 2026-27, 95%, fixed at registration): inconclusive (95% interval -0.0119 to +0.0034).
 
-== HYBRID SHADOW (hybrid_h7_h1_v1; registered 2026-12-23T00:45:55Z): internal research, never a rule, display or record
+== HYBRID SHADOW (hybrid_h7_h1_v1; registered 2026-12-23T00:45:55Z): research shown only on its own page, never a rule or record
   Captured 0, graded 0, missed 0. One decision reading, after 2027-28; anything earlier decides nothing.
 
 == RECONSTRUCTED (leave-one-season-out, closing price: HINDSIGHT, never forward evidence)
