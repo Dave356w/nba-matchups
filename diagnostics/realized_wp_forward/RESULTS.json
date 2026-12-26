@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 3889,
+  "captures": 3894,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 291,
+        "official_games": 292,
         "graded_games": 284,
-        "pending_games": 7,
+        "pending_games": 8,
         "estimators": {
           "model": {
             "brier": 0.2286183078116197,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 291,
+          "official_games": 292,
           "graded_games": 284,
-          "pending_games": 7,
+          "pending_games": 8,
           "estimators": {
             "model": {
               "brier": 0.2286183078116197,
@@ -10022,6 +10022,37 @@
           "side": null,
           "price": null,
           "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "761e220da1a06fa4339fe62632b23bcbf4eea499547c94050069dc6b2dc970f4",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910194",
+      "captured_utc": "2026-12-26T22:32:43.348139+00:00",
+      "tip_utc": "2026-12-27T03:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.29277,
+          "side": "home",
+          "price": 295.0,
+          "expected_net_return": 0.1564414999999999,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.24312351910992067,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.25974295518973867,
+          "side": "home",
+          "price": 295.0,
+          "expected_net_return": 0.025984672999467717,
           "net_units": null
         }
       }
