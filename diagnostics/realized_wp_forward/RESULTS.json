@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 3799,
+  "captures": 3807,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 285,
+        "official_games": 286,
         "graded_games": 284,
-        "pending_games": 1,
+        "pending_games": 2,
         "estimators": {
           "model": {
             "brier": 0.2286183078116197,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 285,
+          "official_games": 286,
           "graded_games": 284,
-          "pending_games": 1,
+          "pending_games": 2,
           "estimators": {
             "model": {
               "brier": 0.2286183078116197,
@@ -9833,6 +9833,37 @@
         },
         "realized": {
           "p_home": 0.3240840365959734,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "9b0df350fe0cd4bb92e8d0a861ff6ebfb6b7f4b6aa9f0858bb251f77248789e6",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910188",
+      "captured_utc": "2026-12-26T15:32:51.250054+00:00",
+      "tip_utc": "2026-12-26T20:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.57786,
+          "side": "away",
+          "price": 179.0,
+          "expected_net_return": 0.1777705999999999,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.6560132369589828,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.6678057968134987,
           "side": null,
           "price": null,
           "expected_net_return": null,
