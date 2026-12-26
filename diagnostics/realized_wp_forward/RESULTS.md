@@ -8,7 +8,7 @@ Flat 1u only at positive expected return; either side; at most one position per 
 All probability scores use the same official graded games, including abstentions. Saved prices are paper quotes.
 Build-time saves do not prove publication, viewing or executable prices. Public records and picks are unchanged.
 
-Saved distinct pre-tip captures: 3783.
+Saved distinct pre-tip captures: 3791.
 
 ## realized_wp_rolling200_bandadj_v3
 
@@ -144,17 +144,17 @@ Same-game market favorite: {"bets":4,"net_units":1.4837925886344416,"roi":0.3709
 
 ## realized_wp_shrunk200_drift_v4
 
-Official games: 284; graded: 283; pending: 1.
+Official games: 284; graded: 284; pending: 0.
 
 ### pooled
 
 | Estimator | Brier | Log loss | Winner accuracy | Bets | Net units | ROI |
 | --- | --- | --- | --- | --- | --- | --- |
-| model | 0.2288 | 0.6490 | 0.6148 | 222 | 12.4534 | 0.0561 |
-| market | 0.2286 | 0.6484 | 0.6254 | 0 | 0.0000 | — |
-| realized | 0.2314 | 0.6557 | 0.6219 | 108 | -16.0824 | -0.1489 |
+| model | 0.2286 | 0.6488 | 0.6162 | 223 | 11.4534 | 0.0514 |
+| market | 0.2282 | 0.6478 | 0.6268 | 0 | 0.0000 | — |
+| realized | 0.2311 | 0.6550 | 0.6232 | 108 | -16.0824 | -0.1489 |
 
-Same-game market favorite: {"bets":283,"net_units":-26.20973363595802,"roi":-0.09261389977370325}
+Same-game market favorite: {"bets":284,"net_units":-25.66919309541748,"roi":-0.09038448273034325}
 
 ### opener
 
@@ -180,9 +180,9 @@ Same-game market favorite: {"bets":0,"net_units":0,"roi":null}
 
 | Estimator | Brier | Log loss | Winner accuracy | Bets | Net units | ROI |
 | --- | --- | --- | --- | --- | --- | --- |
-| model | 0.2288 | 0.6490 | 0.6148 | 222 | 12.4534 | 0.0561 |
-| market | 0.2286 | 0.6484 | 0.6254 | 0 | 0.0000 | — |
-| realized | 0.2314 | 0.6557 | 0.6219 | 108 | -16.0824 | -0.1489 |
+| model | 0.2286 | 0.6488 | 0.6162 | 223 | 11.4534 | 0.0514 |
+| market | 0.2282 | 0.6478 | 0.6268 | 0 | 0.0000 | — |
+| realized | 0.2311 | 0.6550 | 0.6232 | 108 | -16.0824 | -0.1489 |
 
-Same-game market favorite: {"bets":283,"net_units":-26.20973363595802,"roi":-0.09261389977370325}
+Same-game market favorite: {"bets":284,"net_units":-25.66919309541748,"roi":-0.09038448273034325}
 
