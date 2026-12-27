@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 4014,
+  "captures": 4025,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 301,
+        "official_games": 302,
         "graded_games": 292,
-        "pending_games": 9,
+        "pending_games": 10,
         "estimators": {
           "model": {
             "brier": 0.22785362459726025,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 301,
+          "official_games": 302,
           "graded_games": 292,
-          "pending_games": 9,
+          "pending_games": 10,
           "estimators": {
             "model": {
               "brier": 0.22785362459726025,
@@ -10332,6 +10332,37 @@
           "side": "away",
           "price": 342.0,
           "expected_net_return": 0.016327166231816292,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "5668faf4a8eea129fe8c0b5d6a568c22d798dce9d45726b34b62cd30329b80bf",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910204",
+      "captured_utc": "2026-12-27T20:32:47.245203+00:00",
+      "tip_utc": "2026-12-28T01:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.45959,
+          "side": "away",
+          "price": -109.0,
+          "expected_net_return": 0.036198990825688115,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.4988948810892052,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.49703489813264623,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
           "net_units": null
         }
       }
