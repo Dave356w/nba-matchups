@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 3918,
+  "captures": 3930,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -455,38 +455,38 @@
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
         "official_games": 292,
-        "graded_games": 291,
-        "pending_games": 1,
+        "graded_games": 292,
+        "pending_games": 0,
         "estimators": {
           "model": {
-            "brier": 0.22834207597766323,
-            "log_loss": 0.6481984817642923,
-            "winner_accuracy": 0.6185567010309279,
-            "bets": 228,
-            "net_units": 15.465222252605422,
-            "roi": 0.0678299221605501
+            "brier": 0.22785362459726025,
+            "log_loss": 0.6471649230861405,
+            "winner_accuracy": 0.6198630136986302,
+            "bets": 229,
+            "net_units": 14.465222252605422,
+            "roi": 0.06316690940002367
           },
           "market": {
-            "brier": 0.22880672209110894,
-            "log_loss": 0.6490132555701696,
-            "winner_accuracy": 0.6288659793814433,
+            "brier": 0.22822556566457908,
+            "log_loss": 0.6477445636267511,
+            "winner_accuracy": 0.6301369863013698,
             "bets": 0,
             "net_units": 0.0,
             "roi": null
           },
           "realized": {
-            "brier": 0.23169809905339583,
-            "log_loss": 0.6563269281935523,
-            "winner_accuracy": 0.6254295532646048,
-            "bets": 108,
-            "net_units": -16.08244311506352,
-            "roi": -0.1489115103246622
+            "brier": 0.23113566173735917,
+            "log_loss": 0.6551092256834613,
+            "winner_accuracy": 0.6267123287671232,
+            "bets": 109,
+            "net_units": -17.08244311506352,
+            "roi": -0.15671966160608733
           }
         },
         "market_favorite": {
-          "bets": 291,
-          "net_units": -24.358713734415897,
-          "roi": -0.08370692004953917
+          "bets": 292,
+          "net_units": -24.08989653011482,
+          "roi": -0.08249964565107816
         }
       },
       "stages": {
@@ -564,38 +564,38 @@
         },
         "established": {
           "official_games": 292,
-          "graded_games": 291,
-          "pending_games": 1,
+          "graded_games": 292,
+          "pending_games": 0,
           "estimators": {
             "model": {
-              "brier": 0.22834207597766323,
-              "log_loss": 0.6481984817642923,
-              "winner_accuracy": 0.6185567010309279,
-              "bets": 228,
-              "net_units": 15.465222252605422,
-              "roi": 0.0678299221605501
+              "brier": 0.22785362459726025,
+              "log_loss": 0.6471649230861405,
+              "winner_accuracy": 0.6198630136986302,
+              "bets": 229,
+              "net_units": 14.465222252605422,
+              "roi": 0.06316690940002367
             },
             "market": {
-              "brier": 0.22880672209110894,
-              "log_loss": 0.6490132555701696,
-              "winner_accuracy": 0.6288659793814433,
+              "brier": 0.22822556566457908,
+              "log_loss": 0.6477445636267511,
+              "winner_accuracy": 0.6301369863013698,
               "bets": 0,
               "net_units": 0.0,
               "roi": null
             },
             "realized": {
-              "brier": 0.23169809905339583,
-              "log_loss": 0.6563269281935523,
-              "winner_accuracy": 0.6254295532646048,
-              "bets": 108,
-              "net_units": -16.08244311506352,
-              "roi": -0.1489115103246622
+              "brier": 0.23113566173735917,
+              "log_loss": 0.6551092256834613,
+              "winner_accuracy": 0.6267123287671232,
+              "bets": 109,
+              "net_units": -17.08244311506352,
+              "roi": -0.15671966160608733
             }
           },
           "market_favorite": {
-            "bets": 291,
-            "net_units": -24.358713734415897,
-            "roi": -0.08370692004953917
+            "bets": 292,
+            "net_units": -24.08989653011482,
+            "roi": -0.08249964565107816
           }
         }
       }
@@ -10032,14 +10032,14 @@
       "game_id": "401910194",
       "captured_utc": "2026-12-26T22:32:43.348139+00:00",
       "tip_utc": "2026-12-27T03:30:00+00:00",
-      "home_won": null,
+      "home_won": 0.0,
       "estimators": {
         "model": {
           "p_home": 0.29277,
           "side": "home",
           "price": 295.0,
           "expected_net_return": 0.1564414999999999,
-          "net_units": null
+          "net_units": -1.0
         },
         "market": {
           "p_home": 0.24312351910992067,
@@ -10053,7 +10053,7 @@
           "side": "home",
           "price": 295.0,
           "expected_net_return": 0.025984672999467717,
-          "net_units": null
+          "net_units": -1.0
         }
       }
     }
