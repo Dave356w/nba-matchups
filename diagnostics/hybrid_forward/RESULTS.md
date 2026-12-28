@@ -2,7 +2,7 @@
 
 Version hybrid_h7_h1_v1; fixed terms in `docs/hybrid_forward_registration.md`. Research only. The one decision reading comes after the 2027-28 regular season; everything before it is interim and decides nothing.
 
-Captured 40; graded 39; pending 1.
+Captured 41; graded 39; pending 2.
 
 | Not captured | Games |
 | --- | ---: |
