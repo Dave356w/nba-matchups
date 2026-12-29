@@ -5,6 +5,20 @@ state uncertainty, and turn findings into concrete tests.
 
 ## Live model and forward tests
 
+### H7 and lock price blend shadow record — owner approval, December 29, 2026
+
+The owner registered a fixed blend of H7's saved lock probability and the lock
+no-vig DraftKings price as internal shadow research, registered 2026-12-29T21:17:59Z:
+P_blend = σ(logit q + 0.40 · (logit P_H7 − logit q)), never refitted. Fixed terms
+in `docs/hybrid_blend_forward_registration.md`, committed before implementation.
+Hybrid record population from the 2026-12-30 slate; games 10+ decide, games 1–9
+separate; no backfill, no new capture. Primary reading: blend minus lock-price
+log loss at 95%, once, after the 2027-28 season, pooling 2026-27 and 2027-28 for
+this record only. It may read the saved H7 probability, so it joins the hybrid
+record as an exception to Sleeper staying out of models and records. Internal
+only: not on the Hybrid test tab or any public page, and no betting record. No
+model, lock, rule, grade, page or other record changes.
+
 ### Hybrid test tab — owner request, December 23, 2026
 
 The owner asked for a public tab for the hybrid shadow record, registered

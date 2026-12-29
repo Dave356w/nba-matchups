@@ -1,14 +1,11 @@
 # H7 and lock price blend: shadow forward record
 
-**DRAFT, not registered.** Written 2026-12-29 for the owner's review. Saving
-or merging this draft registers nothing. It takes effect only when the owner
-approves it and a separate commit, before any code, removes this notice and fills
-in the three blanks below.
-
-- Registered: `____` (UTC time of approval)
-- Native ledger at registration: commit `____`, rows, last five-hour lock
-- **Start slate: `____`**, the first slate whose first lock window opens after
-  the registration commit
+Registered 2026-12-29T21:17:59Z on the owner's approval, as drafted, committed before any
+blend code. The native ledger at `6f866fc` has 491 rows, the last five-hour lock
+at 2026-12-29T20:02:34Z, and no row on the 2026-12-30 slate. The hybrid record
+holds 49 captures, none on or after the start slate.
+**Start slate: 2026-12-30** (6 games, first tip 2026-12-31T00:00Z; its first lock
+window opens 2026-12-30T19:00Z).
 
 Algorithm version: `blend_h7_40_v1`.
 
@@ -34,7 +31,7 @@ by slate date. Exploratory, on seasons already used many times:
   lock is that the price is five hours younger there. That is a hope, not a
   finding: no historical lock prices exist.
 - At the lock, the 43 graded H7 captures give -0.0063 [-0.0326, +0.0199]. They
-  were seen before this draft and are excluded.
+  were seen before registration and are excluded.
 - Weights fitted with an intercept were 0.41 on 2024-25, and 0.32 on 2024-25
   and 2025-26 together.
 - A model on all five forecasts (H7, H1, Composite, Sleeper, price) did not beat
