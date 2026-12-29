@@ -1081,6 +1081,11 @@ History backtest (G7/G10). No activation until these checks are reviewed.
   The model-WP x market-WP cell carries no walk-forward signal at any
   window (10 .. all); larger windows only sit closer to the price:
   [matrix window](diagnostics/matrix_window/RESULTS.txt).
+- `talent_diff` from tonight's expected lineup (injury report) instead of the
+  previous box: failed its fixed rule (log loss -0.0006 [-0.0028, +0.0016] at
+  30 min, 3,633 games):
+  [talent lineup](diagnostics/talent_lineup/RESULTS.txt), terms in
+  `docs/talent_lineup_research.md`.
 - No-vig method: proportional stays (owner decision, 2026-11-20). Shin and
   power were not shown better calibrated (DraftKings 2025-26 close, paired
   log loss −0.0006 / −0.0008, both 95% intervals spanning zero); they mainly
