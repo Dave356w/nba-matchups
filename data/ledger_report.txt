@@ -1,4 +1,4 @@
-NBA ledger report -- latest pregame snapshot 2026-12-29T21:25:06Z; latest graded slate 2026-12-28 (native rows)
+NBA ledger report -- latest pregame snapshot 2026-12-29T21:33:09Z; latest graded slate 2026-12-28 (native rows)
 Model tags: fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_avail_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_neutral_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_neutral_avail_v11
 Sources: data/nba_ledger.csv (native, pregame-locked); data/nba_reconstructed.csv (reconstructed, hindsight).
 Headline: flat 1u on the LEAN (model's side), at the price named. Value-side bets are graded only as the pre-registered hypotheses (the blanket value bet was retired 2026-10-06).
@@ -306,6 +306,9 @@ Nothing priced by ESPN BET (no longer offered) is shown, as on the pages: all of
   2026-27 · Games 10+  n=43  log loss H7 0.6282  H1 0.6318  C0 Composite 0.6359  S1 Sleeper 0.6421  Live Composite lock 0.6368  Lock price 0.6363
     H7 − C0 (co-primary) -0.0078 [-0.0575 to +0.0420] (97.5%)
     H1 − C0 (co-primary) -0.0041 [-0.0227 to +0.0145] (97.5%)
+
+== H7 + PRICE BLEND SHADOW (blend_h7_40_v1; registered 2026-12-29T21:17:59Z): internal research, never a rule, page or record
+  Captured 0, graded 0, from the 2026-12-30 slate. One decision reading, after 2027-28; anything earlier decides nothing.
 
 == RECONSTRUCTED (leave-one-season-out, closing price: HINDSIGHT, never forward evidence)
   Season table (lean at the close):
