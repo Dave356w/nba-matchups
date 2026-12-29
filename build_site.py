@@ -44,6 +44,7 @@ import pandas as pd
 import analysis
 import dfs
 import hybrid_forward
+from research import hybrid_blend_forward
 import ledger
 import market
 import nba_composite as nc
@@ -3700,6 +3701,8 @@ def main(argv=None):
         ledger.save(native, ledger.NATIVE_PATH)
         if a.capture_realized:      # production builds only; never raises
             hybrid_forward.update(native, rows, proj, log)
+            # H7 + lock price blend: reads the rows just saved; never raises
+            hybrid_blend_forward.update(native, log)
         # ou2 amendment (2026-11-03): rescore each earlier ou1 O/U lock once,
         # from lock-time information, to data/nba_ou_rescore.csv; never raises
         ou_rescore.update(native, log)
