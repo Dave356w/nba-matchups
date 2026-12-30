@@ -2,7 +2,7 @@
 
 Version hybrid_h7_h1_v1; fixed terms in `docs/hybrid_forward_registration.md`. Research only. The one decision reading comes after the 2027-28 regular season; everything before it is interim and decides nothing.
 
-Captured 52; graded 43; pending 9.
+Captured 52; graded 51; pending 1.
 
 | Not captured | Games |
 | --- | ---: |
@@ -11,37 +11,37 @@ Captured 52; graded 43; pending 9.
 
 ## 2026-27 · Games 10+
 
-43 games. Log loss, Brier and margin error: lower is better.
+51 games. Log loss, Brier and margin error: lower is better.
 
 | Forecast | Log loss | Brier | Winners | Margin error |
 | --- | ---: | ---: | ---: | ---: |
-| H7 | 0.6282 | 0.2159 | 69.8% | 12.93 |
-| H1 | 0.6318 | 0.2197 | 65.1% | 13.05 |
-| C0 Composite | 0.6359 | 0.2215 | 65.1% | 12.80 |
-| S1 Sleeper | 0.6421 | 0.2246 | 65.1% | 13.67 |
-| Live Composite lock | 0.6368 | 0.2218 | 65.1% | — |
-| Lock price | 0.6363 | 0.2198 | 69.8% | — |
-| Close (context) | 0.6503 | 0.2254 | 69.8% | — |
+| H7 | 0.5932 | 0.2003 | 74.5% | 13.00 |
+| H1 | 0.6036 | 0.2066 | 70.6% | 13.21 |
+| C0 Composite | 0.6191 | 0.2137 | 66.7% | 13.11 |
+| S1 Sleeper | 0.6031 | 0.2069 | 70.6% | 13.73 |
+| Live Composite lock | 0.6204 | 0.2142 | 66.7% | — |
+| Lock price | 0.6023 | 0.2047 | 72.5% | — |
+| Close (context) | 0.6122 | 0.2088 | 72.5% | — |
 
 | Log loss difference | Mean | Interval | Level |
 | --- | ---: | --- | ---: |
-| H7 − C0 (co-primary) | -0.0078 | -0.0575 to +0.0420 | 97.5% |
-| H1 − C0 (co-primary) | -0.0041 | -0.0227 to +0.0145 | 97.5% |
-| H7 − H1 | -0.0037 | -0.0336 to +0.0263 | 95% |
-| H7 − S1 | -0.0140 | -0.0323 to +0.0044 | 95% |
-| H1 − S1 | -0.0103 | -0.0281 to +0.0075 | 95% |
-| H7 − lock price | -0.0081 | -0.0742 to +0.0579 | 95% |
-| H1 − lock price | -0.0045 | -0.0573 to +0.0484 | 95% |
-| H7 − live lock | -0.0086 | -0.0527 to +0.0356 | 95% |
-| H1 − live lock | -0.0049 | -0.0211 to +0.0113 | 95% |
+| H7 − C0 (co-primary) | -0.0259 | -0.0846 to +0.0327 | 97.5% |
+| H1 − C0 (co-primary) | -0.0155 | -0.0451 to +0.0141 | 97.5% |
+| H7 − H1 | -0.0104 | -0.0390 to +0.0182 | 95% |
+| H7 − S1 | -0.0099 | -0.0265 to +0.0068 | 95% |
+| H1 − S1 | +0.0005 | -0.0254 to +0.0265 | 95% |
+| H7 − lock price | -0.0091 | -0.0637 to +0.0456 | 95% |
+| H1 − lock price | +0.0013 | -0.0437 to +0.0464 | 95% |
+| H7 − live lock | -0.0272 | -0.0797 to +0.0252 | 95% |
+| H1 − live lock | -0.0168 | -0.0437 to +0.0100 | 95% |
 
 Flat 1u at the lock on each predicted winner (descriptive, ± 1 SE):
 
 | Pick | Units | ROI | No-vig null |
 | --- | ---: | ---: | ---: |
-| H7 | +2.27 | +5.3% ± 11.3 | -4.0% |
-| H1 | -2.21 | -5.1% ± 11.0 | -4.0% |
-| C0 Composite | -2.21 | -5.1% ± 11.0 | -4.0% |
-| S1 Sleeper | -1.42 | -3.3% ± 11.5 | -4.0% |
-| Live Composite lock | -2.21 | -5.1% ± 11.0 | -4.0% |
-| Lock favorite | +1.41 | +3.3% ± 10.9 | -4.0% |
+| H7 | +6.17 | +12.1% ± 9.9 | -4.0% |
+| H1 | +1.69 | +3.3% ± 9.8 | -4.0% |
+| C0 Composite | -2.19 | -4.3% ± 9.8 | -4.0% |
+| S1 Sleeper | +2.48 | +4.9% ± 10.2 | -4.0% |
+| Live Composite lock | -2.19 | -4.3% ± 9.8 | -4.0% |
+| Lock favorite | +3.28 | +6.4% ± 9.6 | -4.0% |
