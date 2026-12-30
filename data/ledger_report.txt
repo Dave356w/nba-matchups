@@ -1,4 +1,4 @@
-NBA ledger report -- latest pregame snapshot 2026-12-30T06:09:23Z; latest graded slate 2026-12-29 (native rows)
+NBA ledger report -- latest pregame snapshot 2026-12-30T11:55:47Z; latest graded slate 2026-12-29 (native rows)
 Model tags: fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_avail_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_inp2_margin_neutral_v11 / fourfactors_hl25_b2b_fade10_phase_luck_talent_ft_orbpct_rookies_qweight_sfx_inp2_margin_neutral_avail_v11
 Sources: data/nba_ledger.csv (native, pregame-locked); data/nba_reconstructed.csv (reconstructed, hindsight).
 Headline: flat 1u on the LEAN (model's side), at the price named. Value-side bets are graded only as the pre-registered hypotheses (the blanket value bet was retired 2026-10-06).
@@ -8,34 +8,34 @@ Bases, books and seasons are never pooled. Price bands are descriptive, not filt
 Market: DraftKings, native and reconstructed rows alike. Historical Kalshi columns remain without new writes. The hypotheses stay on the sportsbook prices they were registered on.
 Nothing priced by ESPN BET (no longer offered) is shown, as on the pages: all of 2024-25 and 2025-26 before 25 Nov are left out; their rows stay in data/nba_reconstructed.csv.
 
-== NATIVE (pregame-locked, forward): 497 rows, 490 graded, 7 pending
--- DraftKings close, 2026-27: 475 graded on 65 slates
+== NATIVE (pregame-locked, forward): 497 rows, 491 graded, 6 pending
+-- DraftKings close, 2026-27: 476 graded on 65 slates
   at the first snapshot (earliest priced; model P written then):
     Lean — the model's favourite
-      All picks                n=475   314-161     -15.11u  ROI   -3.2% +/-  3.4  (null -4.0%, z +0.2)  win 66.1% vs q 65.6%  | fav -2.0%
-      Games 10+                n=334   213-121     -21.80u  ROI   -6.5% +/-  4.0  (null -4.0%, z -0.6)  win 63.8% vs q 65.7%  | fav -3.6%
+      All picks                n=476   314-162     -16.11u  ROI   -3.4% +/-  3.4  (null -4.0%, z +0.2)  win 66.0% vs q 65.5%  | fav -2.2%
+      Games 10+                n=335   213-122     -22.80u  ROI   -6.8% +/-  4.0  (null -4.0%, z -0.7)  win 63.6% vs q 65.7%  | fav -3.8%
       Games 1–9                n=140   100-40       +6.39u  ROI   +4.6% +/-  6.0  (null -4.1%, z +1.4)  win 71.4% vs q 65.2%  | fav +1.4%
       Game 0                   n=1     1-0          +0.29u  ROI  +29.4% +/-   --  (null -4.1%, z --)  win 100.0% vs q 74.1%  | fav +29.4%
   at the 5 h lock (first snapshot within 5 h of tip with current game logs):
     Lean — the model's favourite
-      All picks                n=422   278-144     -13.25u  ROI   -3.1% +/-  3.6  (null -4.0%, z +0.2)  win 65.9% vs q 65.6%  | fav -4.4%
-      Games 10+                n=331   212-119     -17.31u  ROI   -5.2% +/-  4.1  (null -4.0%, z -0.3)  win 64.0% vs q 65.4%  | fav -6.0%
+      All picks                n=423   278-145     -14.25u  ROI   -3.4% +/-  3.6  (null -4.0%, z +0.2)  win 65.7% vs q 65.6%  | fav -4.6%
+      Games 10+                n=332   212-120     -18.31u  ROI   -5.5% +/-  4.1  (null -4.0%, z -0.4)  win 63.9% vs q 65.4%  | fav -6.3%
       Games 1–9                n=91    66-25        +4.06u  ROI   +4.5% +/-  7.3  (null -4.0%, z +1.2)  win 72.5% vs q 66.3%  | fav +1.6%
   at the pregame snapshot (last before tip):
     Lean — the model's favourite
-      All picks                n=475   317-158     -10.32u  ROI   -2.2% +/-  3.4  (null -4.0%, z +0.5)  win 66.7% vs q 65.8%  | fav -5.4%
-      Games 10+                n=334   216-118     -15.11u  ROI   -4.5% +/-  4.1  (null -4.0%, z -0.1)  win 64.7% vs q 65.6%  | fav -8.1%
+      All picks                n=476   317-159     -11.32u  ROI   -2.4% +/-  3.4  (null -4.0%, z +0.5)  win 66.6% vs q 65.8%  | fav -5.6%
+      Games 10+                n=335   216-119     -16.11u  ROI   -4.8% +/-  4.1  (null -4.0%, z -0.2)  win 64.5% vs q 65.6%  | fav -8.3%
       Games 1–9                n=140   100-40       +4.50u  ROI   +3.2% +/-  6.0  (null -4.1%, z +1.2)  win 71.4% vs q 66.2%  | fav +0.6%
       Game 0                   n=1     1-0          +0.29u  ROI  +29.4% +/-   --  (null -4.1%, z --)  win 100.0% vs q 74.1%  | fav +29.4%
   at the close:
     Lean — the model's favourite
-      All picks                n=475   317-158      -9.95u  ROI   -2.1% +/-  3.4  (null -4.0%, z +0.6)  win 66.7% vs q 65.7%  | fav -4.2%
-      Games 10+                n=334   216-118     -14.63u  ROI   -4.4% +/-  4.1  (null -4.0%, z -0.1)  win 64.7% vs q 65.6%  | fav -7.4%
+      All picks                n=476   317-159     -10.95u  ROI   -2.3% +/-  3.4  (null -4.0%, z +0.5)  win 66.6% vs q 65.7%  | fav -4.4%
+      Games 10+                n=335   216-119     -15.63u  ROI   -4.7% +/-  4.1  (null -4.0%, z -0.2)  win 64.5% vs q 65.5%  | fav -7.7%
       Games 1–9                n=140   100-40       +4.39u  ROI   +3.1% +/-  6.0  (null -4.0%, z +1.2)  win 71.4% vs q 66.0%  | fav +3.2%
       Game 0                   n=1     1-0          +0.29u  ROI  +29.4% +/-   --  (null -4.1%, z --)  win 100.0% vs q 74.1%  | fav +29.4%
-  Log loss  model 0.6202  close 0.6047  model - close +0.0155 +/- 0.0069 (1 SE; negative = model better; z +2.2)
-  Brier     model 0.2154  close 0.2090  model - close +0.0064 +/- 0.0031
-  Lean accuracy 66.7%  vs close favourite 66.7%  (accuracy is not calibration)
+  Log loss  model 0.6206  close 0.6050  model - close +0.0156 +/- 0.0069 (1 SE; negative = model better; z +2.3)
+  Brier     model 0.2156  close 0.2091  model - close +0.0065 +/- 0.0031
+  Lean accuracy 66.6%  vs close favourite 66.6%  (accuracy is not calibration)
 
 == PRE-REGISTERED HYPOTHESES (frozen; analysis.HYPOTHESES)
   Native at the registered price beside the hindsight rule on the reconstructed rows. Never pooled; one season is not a verdict.
@@ -122,8 +122,8 @@ Nothing priced by ESPN BET (no longer offered) is shown, as on the pages: all of
     native @ 5 h lock          no bets
     hindsight @ open           same bets as H4 above
   H2·F·L·v11   Games 10+ · value side that is the favourite · 5 h lock · v11 family
-    native @ 5 h lock          n=92    56-36        -6.20u  ROI   -6.7% +/-  8.1  (null -4.0%, z -0.3)  win 60.9% vs q 62.8%  | fav -6.7%
-    CLV vs close               -0.14 pp +/- 0.23 (1 SE), toward the bet 28% of 92
+    native @ 5 h lock          n=93    56-37        -7.20u  ROI   -7.7% +/-  8.0  (null -4.0%, z -0.5)  win 60.2% vs q 62.7%  | fav -7.7%
+    CLV vs close               -0.13 pp +/- 0.23 (1 SE), toward the bet 29% of 93
     hindsight @ open           same bets as H2·F above
   H5·L·v11     Games 10+ · ATS: model margin vs the line ≥ 1 pt · 5 h lock · v11 family
     native @ 5 h lock          n=229   127-102     +12.97u  ROI   +5.7% +/-  6.3  (null -4.5%, z +1.6)  win 55.5% vs q 50.1%  | fav -12.2%
@@ -295,17 +295,17 @@ Nothing priced by ESPN BET (no longer offered) is shown, as on the pages: all of
 
 == BLEND SHADOW (blend_shrink40_v1; registered 2026-11-13T15:24:49Z): internal research, never a rule, display or record; not pooled with anything above
   P_blend = sigma(logit q_lock + 0.40 x (logit P_lock - logit q_lock)); native v11 5 h locks from the 2026-11-13 slate, voids out. +/- is 1 SE.
-  314 locked, 313 graded, 1 pending.
-  2026-27 Games 10+  n=313  log loss blend 0.6424  lock price 0.6449  model 0.6456
-    blend - lock price -0.0025 +/- 0.0034   blend - model -0.0032 +/- 0.0052   accuracy blend 64.5% lock 63.9%
-    paper, flat 1u at lock   n=169   63-106      +10.95u  ROI   +6.5% +/- 12.2  (null -4.0%, z +0.9)  win 37.3% vs q 33.4%  | fav -2.3%
-  Primary (games 10+ 2026-27, 95%, fixed at registration): inconclusive (95% interval -0.0093 to +0.0043).
+  314 locked, 314 graded, 0 pending.
+  2026-27 Games 10+  n=314  log loss blend 0.6430  lock price 0.6453  model 0.6464
+    blend - lock price -0.0023 +/- 0.0034   blend - model -0.0035 +/- 0.0051   accuracy blend 64.3% lock 63.7%
+    paper, flat 1u at lock   n=170   63-107       +9.95u  ROI   +5.9% +/- 12.1  (null -4.0%, z +0.8)  win 37.1% vs q 33.5%  | fav -2.9%
+  Primary (games 10+ 2026-27, 95%, fixed at registration): inconclusive (95% interval -0.0091 to +0.0044).
 
 == HYBRID SHADOW (hybrid_h7_h1_v1; registered 2026-12-23T00:45:55Z): research shown only on its own page, never a rule or record
-  Captured 52, graded 51, missed 1. One decision reading, after 2027-28; anything earlier decides nothing.
-  2026-27 · Games 10+  n=51  log loss H7 0.5932  H1 0.6036  C0 Composite 0.6191  S1 Sleeper 0.6031  Live Composite lock 0.6204  Lock price 0.6023
-    H7 − C0 (co-primary) -0.0259 [-0.0846 to +0.0327] (97.5%)
-    H1 − C0 (co-primary) -0.0155 [-0.0451 to +0.0141] (97.5%)
+  Captured 52, graded 52, missed 1. One decision reading, after 2027-28; anything earlier decides nothing.
+  2026-27 · Games 10+  n=52  log loss H7 0.5931  H1 0.6064  C0 Composite 0.6246  S1 Sleeper 0.6033  Live Composite lock 0.6260  Lock price 0.6053
+    H7 − C0 (co-primary) -0.0315 [-0.0987 to +0.0357] (97.5%)
+    H1 − C0 (co-primary) -0.0182 [-0.0526 to +0.0162] (97.5%)
 
 == H7 + PRICE BLEND SHADOW (blend_h7_40_v1; registered 2026-12-29T21:17:59Z): internal research, never a rule, page or record
   Captured 0, graded 0, from the 2026-12-30 slate. One decision reading, after 2027-28; anything earlier decides nothing.
