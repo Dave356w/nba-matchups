@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 4361,
+  "captures": 4370,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 323,
+        "official_games": 324,
         "graded_games": 323,
-        "pending_games": 0,
+        "pending_games": 1,
         "estimators": {
           "model": {
             "brier": 0.22411090393095975,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 323,
+          "official_games": 324,
           "graded_games": 323,
-          "pending_games": 0,
+          "pending_games": 1,
           "estimators": {
             "model": {
               "brier": 0.22411090393095975,
@@ -11011,6 +11011,37 @@
         },
         "realized": {
           "p_home": 0.3891643629762599,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "9b26fca4fdddb24f8008befc482bd54b21a9062071bd82a58a2c6138b9522bfe",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910226",
+      "captured_utc": "2026-12-31T13:02:41.587985+00:00",
+      "tip_utc": "2026-12-31T18:00:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.34115,
+          "side": "home",
+          "price": 287.0,
+          "expected_net_return": 0.3202505,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.24833227832692212,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.25362411143924124,
           "side": null,
           "price": null,
           "expected_net_return": null,
