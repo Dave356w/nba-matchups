@@ -6,7 +6,7 @@
     "realized_wp_rolling200_bandadj_v3": "2026-11-13T17:02:13Z",
     "realized_wp_shrunk200_drift_v4": "2026-11-13T20:03:04Z"
   },
-  "captures": 4501,
+  "captures": 4507,
   "versions": {
     "realized_wp_rolling200_bandadj_v3": {
       "pooled": {
@@ -454,9 +454,9 @@
     },
     "realized_wp_shrunk200_drift_v4": {
       "pooled": {
-        "official_games": 336,
+        "official_games": 337,
         "graded_games": 332,
-        "pending_games": 4,
+        "pending_games": 5,
         "estimators": {
           "model": {
             "brier": 0.2219440542626506,
@@ -563,9 +563,9 @@
           }
         },
         "established": {
-          "official_games": 336,
+          "official_games": 337,
           "graded_games": 332,
-          "pending_games": 4,
+          "pending_games": 5,
           "estimators": {
             "model": {
               "brier": 0.2219440542626506,
@@ -11414,6 +11414,37 @@
         },
         "realized": {
           "p_home": 0.1915835256475491,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        }
+      }
+    },
+    {
+      "snapshot_id": "ead07fa909375fcbd856c3f7b15cdb26bc779ccd668b0c8f20409cf94bbc25bf",
+      "version": "realized_wp_shrunk200_drift_v4",
+      "game_id": "401910239",
+      "captured_utc": "2027-01-01T20:32:46.466326+00:00",
+      "tip_utc": "2027-01-02T01:30:00+00:00",
+      "home_won": null,
+      "estimators": {
+        "model": {
+          "p_home": 0.65464,
+          "side": "away",
+          "price": 510.0,
+          "expected_net_return": 1.106696,
+          "net_units": null
+        },
+        "market": {
+          "p_home": 0.8424431044543863,
+          "side": null,
+          "price": null,
+          "expected_net_return": null,
+          "net_units": null
+        },
+        "realized": {
+          "p_home": 0.8469639894493718,
           "side": null,
           "price": null,
           "expected_net_return": null,
