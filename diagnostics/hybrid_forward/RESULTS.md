@@ -6,7 +6,7 @@ Captured 67; graded 67; pending 0.
 
 | Not captured | Games |
 | --- | ---: |
-| route base | 1 |
+| route base | 2 |
 | locked with no capture attempt | 0 |
 
 ## 2026-27 · Games 10+
