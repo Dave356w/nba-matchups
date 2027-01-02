@@ -6,7 +6,7 @@ P_blend = σ(logit q_lock + 0.40 · (logit P_H7 − logit q_lock)), from the 202
 
 **Interim: these figures decide nothing.** The one decision reading (blend − lock price, games 10+, 2026-27 and 2027-28 pooled, 95%) comes after the 2027-28 regular season.
 
-Captured 20; graded 20; pending 0; locked without an H7 capture 1.
+Captured 21; graded 20; pending 1; locked without an H7 capture 1.
 
 ## 2026-27 · Games 10+
 
