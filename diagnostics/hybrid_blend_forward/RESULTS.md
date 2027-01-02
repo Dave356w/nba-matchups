@@ -6,24 +6,24 @@ P_blend = σ(logit q_lock + 0.40 · (logit P_H7 − logit q_lock)), from the 202
 
 **Interim: these figures decide nothing.** The one decision reading (blend − lock price, games 10+, 2026-27 and 2027-28 pooled, 95%) comes after the 2027-28 regular season.
 
-Captured 20; graded 15; pending 5; locked without an H7 capture 1.
+Captured 20; graded 20; pending 0; locked without an H7 capture 1.
 
 ## 2026-27 · Games 10+
 
-15 games. Log loss and Brier: lower is better. Calibration slope: 1 is ideal, above 1 too cautious.
+20 games. Log loss and Brier: lower is better. Calibration slope: 1 is ideal, above 1 too cautious.
 
 | Forecast | Log loss | Brier | Winners | Calibration slope (95%) |
 | --- | ---: | ---: | ---: | ---: |
-| H7 + price blend | 0.4325 | 0.1316 | 86.7% | needs 30+ games |
-| Lock price | 0.4459 | 0.1370 | 86.7% | needs 30+ games |
-| H7 | 0.4168 | 0.1260 | 86.7% | needs 30+ games |
-| Composite + price blend | 0.4557 | 0.1408 | 86.7% | needs 30+ games |
-| Close (context) | 0.4518 | 0.1402 | 80.0% | needs 30+ games |
+| H7 + price blend | 0.4676 | 0.1450 | 85.0% | needs 30+ games |
+| Lock price | 0.4857 | 0.1515 | 85.0% | needs 30+ games |
+| H7 | 0.4442 | 0.1370 | 85.0% | needs 30+ games |
+| Composite + price blend | 0.4800 | 0.1506 | 85.0% | needs 30+ games |
+| Close (context) | 0.4893 | 0.1533 | 80.0% | needs 30+ games |
 
 | Log loss difference | Mean | 95% interval |
 | --- | ---: | --- |
-| blend − lock price (primary) | -0.0133 | -0.0223 to -0.0043 |
-| blend − H7 | +0.0157 | +0.0041 to +0.0274 |
-| blend − Composite blend | -0.0232 | -0.0278 to -0.0185 |
+| blend − lock price (primary) | -0.0181 | -0.0297 to -0.0066 |
+| blend − H7 | +0.0234 | +0.0055 to +0.0413 |
+| blend − Composite blend | -0.0124 | -0.0361 to +0.0112 |
 
-Price movement toward H7, lock to close (slope, 95%, 15 games with a close): needs 30+ games. Noise in the lock price alone pushes this above 0.
+Price movement toward H7, lock to close (slope, 95%, 20 games with a close): needs 30+ games. Noise in the lock price alone pushes this above 0.
